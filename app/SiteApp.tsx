@@ -6,6 +6,7 @@ import Landing from "@/components/Landing";
 import AuthScreen from "@/components/AuthScreen";
 import Paywall from "@/components/Paywall";
 import WebAccount from "@/components/WebAccount";
+import TransferPurchase from "@/components/TransferPurchase";
 import PoolBackground from "@/components/PoolBackground";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -16,10 +17,11 @@ import {
   type Account,
   type AccountLicense,
   type Billing,
+  type OrderInfo,
   type PlansResponse,
 } from "@/lib/api";
 
-type Phase = "boot" | "landing" | "auth" | "paywall" | "account" | "error";
+type Phase = "boot" | "landing" | "auth" | "paywall" | "transfer" | "account" | "error";
 type AuthMode = "login" | "register";
 
 export default function SiteApp() {
@@ -32,6 +34,7 @@ export default function SiteApp() {
   const [bootError, setBootError] = useState("");
   const [pendingPlan, setPendingPlan] = useState("");
   const [pendingBilling, setPendingBilling] = useState<Billing>("monthly");
+  const [pendingOrder, setPendingOrder] = useState<OrderInfo | null>(null);
   const [nonce, setNonce] = useState(0);
 
   const loadPlans = useCallback(async () => {
@@ -92,8 +95,20 @@ export default function SiteApp() {
     setToken(null);
     setAccount(null);
     setPendingPlan("");
+    setPendingOrder(null);
     setPhase("landing");
   };
+
+  const refreshAccount = useCallback(async () => {
+    const saved = token ?? session.read();
+    if (!saved) return;
+    try {
+      const me = await api.me(saved);
+      setAccount(me);
+    } catch {
+      /* keep the last known account; a manual reload fixes it */
+    }
+  }, [token]);
 
   const onLicense = (license: AccountLicense) => {
     setAccount((current) => {
@@ -101,6 +116,7 @@ export default function SiteApp() {
       const rest = (current.licenses ?? []).filter((item) => item.key !== license.key);
       return { ...current, license, licenses: [license, ...rest] };
     });
+    void refreshAccount();
   };
 
   const choosePlan = (planId: string, billing: Billing) => {
@@ -108,6 +124,13 @@ export default function SiteApp() {
     setPendingBilling(billing);
     setAuthMode("register");
     setPhase("auth");
+  };
+
+  const openTransfer = (planId: string, billing: Billing) => {
+    setPendingPlan(planId);
+    setPendingBilling(billing);
+    setPendingOrder(null);
+    setPhase("transfer");
   };
 
   const content = () => {
@@ -196,28 +219,67 @@ export default function SiteApp() {
           </div>
         );
       }
-      if (!account) {
-        return <Landing plansData={plansData} plansError={plansError} onRetry={() => void loadPlans()} onSelectPlan={choosePlan} onLogin={() => setPhase("auth")} onRegister={() => setPhase("auth")} />;
+      if (!account || !token) {
+        return (
+          <Landing
+            plansData={plansData}
+            plansError={plansError}
+            onRetry={() => void loadPlans()}
+            onSelectPlan={choosePlan}
+            onLogin={() => setPhase("auth")}
+            onRegister={() => setPhase("auth")}
+          />
+        );
       }
       return (
         <Paywall
-          token={token!}
+          token={token}
           account={account}
           plansData={plansData}
           autoPlan={pendingPlan || undefined}
           autoBilling={pendingBilling}
           continueLabel="Ver mi cuenta"
           onLicense={onLicense}
+          onTransfer={openTransfer}
           onContinue={() => {
             setPendingPlan("");
             setPhase("account");
+            void refreshAccount();
           }}
           onBack={() => {
             setPendingPlan("");
             setPhase("account");
           }}
           onLogout={logout}
-          openUrl={(url) => window.open(url, "_blank", "noopener,noreferrer")}
+        />
+      );
+    }
+
+    if (phase === "transfer") {
+      if (!account || !token) {
+        setPhase("landing");
+        return null;
+      }
+      return (
+        <TransferPurchase
+          token={token}
+          account={account}
+          planId={pendingOrder ? undefined : pendingPlan || undefined}
+          planLabel={pendingOrder ? undefined : plansData?.plans.find((plan) => plan.id === pendingPlan)?.name}
+          billing={pendingBilling}
+          existingOrder={pendingOrder ?? undefined}
+          onDone={() => {
+            setPendingOrder(null);
+            setPendingPlan("");
+            setPhase("account");
+            void refreshAccount();
+          }}
+          onBack={() => {
+            setPendingOrder(null);
+            setPhase("account");
+            void refreshAccount();
+          }}
+          onLogout={logout}
         />
       );
     }
@@ -235,6 +297,11 @@ export default function SiteApp() {
           setPhase("paywall");
         }}
         onLogout={logout}
+        onRefresh={() => void refreshAccount()}
+        onOpenOrder={(order) => {
+          setPendingOrder(order);
+          setPhase("transfer");
+        }}
       />
     );
   };

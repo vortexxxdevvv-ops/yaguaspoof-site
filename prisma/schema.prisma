@@ -15,6 +15,7 @@ model User {
   createdAt    DateTime  @default(now())
   licenses     License[]
   orders       Order[]
+  tickets      Ticket[]
 }
 
 model License {
@@ -35,17 +36,42 @@ model License {
 }
 
 model Order {
-  id            Int      @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
+  code          String?   @unique
   userId        Int
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   plan          String
   days          Int
   amount        Int
   currency      String
-  status        String   @default("pending")
+  status        String    @default("pending_transfer")
+  method        String    @default("transfer")
+  note          String?
   stripeSession String?
   hwid          String?
-  createdAt     DateTime @default(now())
+  createdAt     DateTime  @default(now())
+  reviewedAt    DateTime?
+  tickets       Ticket[]
 
   @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Ticket {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId     Int?
+  order       Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  subject     String
+  message     String
+  status      String   @default("open")
+  receipt     Bytes?
+  receiptName String?
+  receiptType String?
+  adminNote   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
 }

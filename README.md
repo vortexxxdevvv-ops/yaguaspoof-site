@@ -1,8 +1,8 @@
 # YaguaSpoof — sitio Next.js para Vercel
 
-Landing, cuentas, licencias y Stripe en el mismo origen. Base de datos Postgres
-gratis (Neon / Vercel Postgres). Las licencias se atan al **HWID** en la primera
-activación y no se pueden mover a otro equipo.
+Landing, cuentas, licencias y pagos por **transferencia + ticket** en el mismo
+origen. Base de datos Postgres gratis (Neon / Vercel Postgres). Las licencias se
+atan al **HWID** en la primera activación y no se pueden mover a otro equipo.
 
 ## Desarrollo
 
@@ -28,8 +28,11 @@ cd next
 npx prisma db push
 ```
 
-Tablas: `User`, `License`, `Order`. Si preferís pegar SQL a mano, el DDL está en
-`prisma/schema.sql` (SQL Editor de Neon/Vercel/Supabase).
+Tablas: `User`, `License`, `Order`, `Ticket`. Si preferís pegar SQL a mano, el
+DDL está en `prisma/schema.sql` (SQL Editor de Neon/Vercel/Supabase).
+
+La cadena **unpooled** (`DATABASE_URL_UNPOOLED`) es la que conviene para DDL; la
+pooled va en runtime.
 
 ## Vercel + yagua.store
 
@@ -40,24 +43,50 @@ Tablas: `User`, `License`, `Order`. Si preferís pegar SQL a mano, el DDL está 
 5. En el registrador, apuntá el dominio a Vercel (A/ALIAS o nameservers).
 6. Redeploy. `PUBLIC_URL=https://yagua.store`.
 
-`DATABASE_URL` y `JWT_SECRET` son obligatorios. Sin Stripe, el checkout devuelve
-`stripe_not_configured`; con `DEV_GRANT=1` se pueden emitir claves de prueba.
+`DATABASE_URL`, `JWT_SECRET` y `LICENSE_SECRET_HEX` son obligatorios.
 
-## Stripe
+## Pago por transferencia
 
-Webhook:
+No hay Stripe. El flujo es:
+
+1. El usuario elige plan en `/` o en la cuenta.
+2. `POST /api/checkout` crea un `Order` en `pending_transfer` con código
+   `YGS-XXXX-XXXX` y monto en centavos.
+3. La web muestra alias/CBU/titular y el importe exacto.
+4. El usuario abre un ticket con asunto, mensaje y comprobante
+   (PNG/JPG/WEBP/PDF, hasta 4 MB) → `POST /api/tickets`.
+5. El admin revisa y aprueba → `POST /api/admin/tickets/:id` con
+   `{"action":"approve"}`. Eso emite la `License`, marca el pedido `paid` y
+   manda la clave al Gmail de la cuenta.
+
+Datos bancarios: `BANK_ALIAS`, `BANK_CBU`, `BANK_HOLDER`, `BANK_CURRENCY`,
+`BANK_NOTES`.
+
+## Panel de admin
+
+Todas las rutas piden `ADMIN_KEY` en el header `x-admin-key` o en `?key=`.
 
 ```
-https://yagua.store/api/stripe/webhook
+GET  /api/admin/tickets?status=open
+POST /api/admin/tickets/:id      {"action":"approve"|"reject","note":"..."}
+GET  /api/admin/tickets/:id/receipt    ver el comprobante
 ```
 
-Evento: `checkout.session.completed`. Copiá el signing secret a
-`STRIPE_WEBHOOK_SECRET`.
+Aprobación por URL:
+
+```bash
+curl -X POST "https://yagua.store/api/admin/tickets/12?key=TU_ADMIN_KEY" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"action\":\"approve\"}"
+```
+
+Si `SMTP_USER` no está configurado, la clave igual se emite y se ve en la cuenta;
+el mail solo se saltea y queda en los logs.
 
 ## Gmail
 
 `SMTP_USER` = cuenta de Gmail, `SMTP_PASS` = App Password. La clave de licencia
-se envía al correo de la cuenta después del pago.
+se envía al correo de la cuenta cuando el pedido se aprueba.
 
 ## HWID
 
@@ -92,6 +121,7 @@ del host usa el mismo dominio (`YAGUA_API_URL` permite override para desarrollo)
 ## Endpoints
 
 `/api/auth/register`, `/api/auth/login`, `/api/me`, `/api/plans`,
-`/api/checkout`, `/api/stripe/webhook`, `/api/trial`, `/api/dev/grant`,
-`/api/license`, `/api/license/redeem`, `/api/license/activate`,
-`/api/license/verify`, `/api/health`.
+`/api/bank`, `/api/checkout`, `/api/orders`, `/api/tickets`, `/api/trial`,
+`/api/dev/grant`, `/api/license`, `/api/license/redeem`,
+`/api/license/activate`, `/api/license/verify`, `/api/health`,
+`/api/admin/tickets`, `/api/admin/tickets/:id`, `/api/admin/tickets/:id/receipt`.

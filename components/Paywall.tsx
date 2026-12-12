@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   CreditCard,
-  ExternalLink,
   KeyRound,
+  Landmark,
   Loader2,
   LogOut,
   Mail,
@@ -19,11 +19,9 @@ import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 
 type ModalState =
-  | { phase: "creating"; plan: VitraPlan; billing: Billing }
-  | { phase: "waiting"; plan: VitraPlan; billing: Billing; url: string }
-  | { phase: "demo"; plan: VitraPlan; billing: Billing }
+  | { phase: "creating"; plan: VitraPlan }
   | { phase: "ready"; plan: VitraPlan; license: AccountLicense; note: string }
-  | { phase: "error"; plan: VitraPlan; billing: Billing; error: string; code?: string }
+  | { phase: "error"; plan: VitraPlan; error: string }
   | null;
 
 export default function Paywall({
@@ -36,7 +34,7 @@ export default function Paywall({
   onContinue,
   onBack,
   onLogout,
-  openUrl,
+  onTransfer,
   continueLabel = "Continuar a la activación",
 }: {
   token: string;
@@ -48,7 +46,7 @@ export default function Paywall({
   onContinue: (license: AccountLicense) => void;
   onBack?: () => void;
   onLogout: () => void;
-  openUrl: (url: string) => void;
+  onTransfer: (planId: string, billing: Billing) => void;
   continueLabel?: string;
 }) {
   const [modal, setModal] = useState<ModalState>(null);
@@ -57,8 +55,6 @@ export default function Paywall({
   const [redeemError, setRedeemError] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
   const [billing, setBilling] = useState<VitraBilling>(autoBilling === "yearly" ? "yearly" : "monthly");
-  const pollRef = useRef<number | null>(null);
-  const baselineKey = useRef<string>(account.license?.key ?? "");
   const autoRan = useRef(false);
 
   const vitraPlans = useMemo<VitraPlan[]>(
@@ -74,42 +70,8 @@ export default function Paywall({
     [plansData.plans],
   );
 
-  const checkPayment = useCallback(
-    async (plan: VitraPlan) => {
-      try {
-        const result = await api.license(token);
-        if (result.license && result.license.key !== baselineKey.current) {
-          onLicense(result.license);
-          setModal({
-            phase: "ready",
-            plan,
-            license: result.license,
-            note: "El pago se confirmó y la clave también salió a tu Gmail.",
-          });
-          return true;
-        }
-      } catch {
-        /* keep waiting: the webhook may still be landing */
-      }
-      return false;
-    },
-    [onLicense, token],
-  );
-
-  useEffect(() => {
-    if (modal?.phase !== "waiting") return;
-    const plan = modal.plan;
-    pollRef.current = window.setInterval(() => {
-      void checkPayment(plan);
-    }, 4000);
-    return () => {
-      if (pollRef.current) window.clearInterval(pollRef.current);
-      pollRef.current = null;
-    };
-  }, [modal, checkPayment]);
-
   const startTrial = async (plan: VitraPlan) => {
-    setModal({ phase: "creating", plan, billing: "monthly" });
+    setModal({ phase: "creating", plan });
     try {
       const result = await api.trial(token);
       onLicense(result.license);
@@ -117,65 +79,23 @@ export default function Paywall({
         phase: "ready",
         plan,
         license: result.license,
-        note: "Prueba de 3 días emitida. La clave quedó guardada en tu cuenta.",
+        note: "Prueba de 3 días emitida. La clave quedó guardada en tu cuenta y salió a tu Gmail.",
       });
     } catch (err) {
       setModal({
         phase: "error",
         plan,
-        billing: "monthly",
         error: err instanceof ApiError ? err.message : "no se pudo abrir la prueba",
       });
     }
   };
 
-  const begin = async (plan: VitraPlan, chosen: Billing) => {
+  const begin = (plan: VitraPlan, chosen: Billing) => {
     if (plan.monthly === 0) {
       void startTrial(plan);
       return;
     }
-    baselineKey.current = account.license?.key ?? "";
-    setModal({ phase: "creating", plan, billing: chosen });
-    try {
-      const result = await api.checkout(token, plan.id, chosen);
-      openUrl(result.url);
-      setModal({ phase: "waiting", plan, billing: chosen, url: result.url });
-    } catch (err) {
-      const apiError = err instanceof ApiError ? err : null;
-      if (apiError?.code === "stripe_not_configured" && plansData.devGrant) {
-        setModal({ phase: "demo", plan, billing: chosen });
-        return;
-      }
-      setModal({
-        phase: "error",
-        plan,
-        billing: chosen,
-        error: apiError?.message ?? "no se pudo iniciar el pago",
-        code: apiError?.code,
-      });
-    }
-  };
-
-  const grantDemo = async (plan: VitraPlan, chosen: Billing) => {
-    baselineKey.current = "";
-    setModal({ phase: "creating", plan, billing: chosen });
-    try {
-      const result = await api.devGrant(token, plan.id, chosen);
-      onLicense(result.license);
-      setModal({
-        phase: "ready",
-        plan,
-        license: result.license,
-        note: "Modo demo: la clave se firmó con la misma duración que el plan.",
-      });
-    } catch (err) {
-      setModal({
-        phase: "error",
-        plan,
-        billing: chosen,
-        error: err instanceof ApiError ? err.message : "no se pudo emitir la clave",
-      });
-    }
+    onTransfer(plan.id, chosen);
   };
 
   const redeem = async () => {
@@ -199,18 +119,18 @@ export default function Paywall({
     }
   };
 
-  /* Coming from the landing page with a plan already chosen: open checkout. */
+  /* Coming from the landing page with a plan already chosen. */
   useEffect(() => {
     if (!autoPlan || autoRan.current) return;
     const plan = vitraPlans.find((item) => item.id === autoPlan);
     if (!plan) return;
     autoRan.current = true;
-    void begin(plan, autoBilling ?? "monthly");
-    // begin is recreated per render; the guard keeps this single-shot.
+    if (plan.monthly === 0) void startTrial(plan);
+    else onTransfer(plan.id, autoBilling ?? "monthly");
+    // single shot: the guard keeps this from re-firing on re-render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPlan, vitraPlans]);
 
-  const yearly = billing === "yearly";
   const modalAmount = (plan: VitraPlan, chosen: Billing) =>
     chosen === "yearly" ? plan.yearly * 12 : plan.monthly;
   const modalDays = (chosen: Billing) => (chosen === "yearly" ? 365 : 30);
@@ -246,8 +166,8 @@ export default function Paywall({
           Elegí tu plan.
         </h2>
         <p className="mx-auto mt-4 max-w-[58ch] text-[13px] leading-relaxed text-[var(--dim)]">
-          Los precios de la casa: Free, Standard y Pro, con facturación mensual o anual. La clave se
-          emite al confirmar el pago y queda guardada en tu cuenta.
+          Se paga por transferencia. Elegís el plan, transferís el monto exacto, abrís el ticket con el
+          comprobante y la clave se emite cuando el pago se acredita.
         </p>
         <button
           type="button"
@@ -268,18 +188,21 @@ export default function Paywall({
           currency={plansData.currency}
           ctaLabel="Elegir plan"
           defaultSelected={plansData.plans.find((plan) => plan.popular)?.id}
-          defaultYearly={yearly}
+          defaultYearly={billing === "yearly"}
           tilt={11}
           water={false}
           showBilling
           onBillingChange={(next) => setBilling(next)}
-          onSelect={(plan, chosen) => void begin(plan, chosen)}
+          onSelect={(plan, chosen) => begin(plan, chosen)}
         />
       </div>
 
       <div className="relative z-2 mx-auto mt-2 flex w-full max-w-[1100px] flex-wrap items-center justify-center gap-x-7 gap-y-3 px-5 font-mono text-[10px] uppercase tracking-[0.14em] text-foam/35">
         <span className="flex items-center gap-2">
-          <ShieldCheck className="size-3.5 text-mint/60" /> pago seguro stripe
+          <Landmark className="size-3.5 text-mint/60" /> pago por transferencia
+        </span>
+        <span className="flex items-center gap-2">
+          <ShieldCheck className="size-3.5 text-mint/60" /> ticket con comprobante
         </span>
         <span className="flex items-center gap-2">
           <Mail className="size-3.5 text-mint/60" /> clave por gmail
@@ -305,7 +228,7 @@ export default function Paywall({
               <X className="size-4" />
             </button>
 
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint/70">Checkout</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint/70">Licencia</p>
             <h3 className="mt-2 text-[21px] font-semibold text-foam">
               {modal.plan.name}
               {modal.plan.monthly === 0 ? " · 3 días" : ""}
@@ -315,49 +238,15 @@ export default function Paywall({
                 ? `${modal.license.planName} · ${modal.license.days} días de acceso`
                 : modal.plan.monthly === 0
                   ? "Prueba gratuita, una vez por cuenta"
-                  : `${plansData.currency}${modalAmount(modal.plan, modal.billing).toFixed(2)} · ${modalDays(modal.billing)} días de acceso`}
+                  : `${plansData.currency}${modalAmount(modal.plan, billing).toFixed(2)} · ${modalDays(billing)} días de acceso`}
             </p>
 
             <div className="mt-6 grid gap-4">
               {modal.phase === "creating" && (
                 <div className="flex items-center gap-3 rounded-xl border border-[var(--line-soft)] bg-[rgba(2,16,20,.45)] p-4 text-[12px] text-[var(--dim)]">
                   <Loader2 className="size-4 animate-spin text-mint" />
-                  Preparando el checkout…
+                  Emitiendo la prueba…
                 </div>
-              )}
-
-              {modal.phase === "waiting" && (
-                <>
-                  <div className="flex items-start gap-3 rounded-xl border border-[var(--line-soft)] bg-[rgba(2,16,20,.45)] p-4">
-                    <Loader2 className="mt-0.5 size-4 animate-spin text-mint" />
-                    <div className="text-[12px] leading-relaxed text-[var(--dim)]">
-                      Esperando la confirmación de Stripe. Cuando el pago entra, la clave sale al Gmail de{" "}
-                      <b className="text-foam">{account.user.email}</b> y aparece abajo.
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <Button variant="ghost" size="sm" onClick={() => openUrl(modal.url)}>
-                      <ExternalLink className="size-3.5" />
-                      Abrir de nuevo
-                    </Button>
-                    <Button size="sm" onClick={() => void checkPayment(modal.plan)}>
-                      Ya pagué
-                    </Button>
-                  </div>
-                </>
-              )}
-
-              {modal.phase === "demo" && (
-                <>
-                  <div className="rounded-xl border border-[var(--warn)]/25 bg-[rgba(255,207,138,.06)] p-4 text-[12px] leading-relaxed text-[var(--dim)]">
-                    Este servidor no tiene Stripe configurado. El modo demo emite la misma clave firmada,
-                    con la misma duración, sin cobro.
-                  </div>
-                  <Button onClick={() => void grantDemo(modal.plan, modal.billing)}>
-                    <KeyRound className="size-4" />
-                    Emitir clave de prueba
-                  </Button>
-                </>
               )}
 
               {modal.phase === "ready" && (
@@ -379,26 +268,15 @@ export default function Paywall({
               )}
 
               {modal.phase === "error" && (
-                <>
-                  <div className="rounded-xl border border-[var(--danger)]/25 bg-[rgba(255,143,154,.06)] p-4 text-[12px] leading-relaxed text-[var(--danger)]">
-                    {modal.error}
-                  </div>
-                  {plansData.devGrant && (
-                    <Button variant="ghost" onClick={() => void grantDemo(modal.plan, modal.billing)}>
-                      <KeyRound className="size-4" />
-                      Emitir clave de prueba
-                    </Button>
-                  )}
-                  <Button variant="ghost" onClick={() => void begin(modal.plan, modal.billing)}>
-                    Reintentar
-                  </Button>
-                </>
+                <div className="rounded-xl border border-[var(--danger)]/25 bg-[rgba(255,143,154,.06)] p-4 text-[12px] leading-relaxed text-[var(--danger)]">
+                  {modal.error}
+                </div>
               )}
             </div>
 
             <p className="mt-5 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-foam/30">
               <CreditCard className="size-3" />
-              no guardamos datos de tarjeta
+              transferencia bancaria · sin tarjeta
             </p>
           </div>
         </div>

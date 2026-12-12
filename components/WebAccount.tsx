@@ -1,6 +1,18 @@
 import { useState } from "react";
-import { Check, Copy, CreditCard, KeyRound, LogOut, Mail, ShieldCheck } from "lucide-react";
-import type { Account, AccountLicense } from "@/lib/api";
+import {
+  Check,
+  Copy,
+  CreditCard,
+  FileUp,
+  KeyRound,
+  Landmark,
+  LogOut,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+  Ticket,
+} from "lucide-react";
+import type { Account, AccountLicense, OrderInfo } from "@/lib/api";
 import { formatDate, maskKey } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
@@ -9,14 +21,30 @@ function daysLeft(license: AccountLicense) {
   return Math.max(0, Math.ceil((license.expiresAt * 1000 - Date.now()) / 86400000));
 }
 
+function orderStatus(status: string) {
+  if (status === "pending_transfer") return { label: "pendiente de pago", tone: "warn" as const };
+  if (status === "paid") return { label: "pagado", tone: "ok" as const };
+  if (status === "rejected") return { label: "rechazado", tone: "bad" as const };
+  if (status === "trial") return { label: "prueba", tone: "ok" as const };
+  return { label: status, tone: "warn" as const };
+}
+
+function money(order: OrderInfo) {
+  return `${order.currency} ${(order.amount / 100).toFixed(2)}`;
+}
+
 export default function WebAccount({
   account,
   onRenew,
   onLogout,
+  onOpenOrder,
+  onRefresh,
 }: {
   account: Account;
   onRenew: () => void;
   onLogout: () => void;
+  onOpenOrder: (order: OrderInfo) => void;
+  onRefresh: () => void;
 }) {
   const [revealed, setRevealed] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -25,6 +53,9 @@ export default function WebAccount({
     : account.license
       ? [account.license]
       : [];
+  const orders = account.orders ?? [];
+  const tickets = account.tickets ?? [];
+  const pending = orders.filter((order) => order.status === "pending_transfer");
 
   const copy = async (key: string) => {
     try {
@@ -46,6 +77,10 @@ export default function WebAccount({
             <Mail className="size-3.5 text-mint/60" />
             {account.user.email}
           </span>
+          <Button variant="ghost" size="sm" onClick={onRefresh}>
+            <RefreshCw className="size-3.5" />
+            Actualizar
+          </Button>
           <Button variant="ghost" size="sm" onClick={onLogout}>
             <LogOut className="size-3.5" />
             Salir
@@ -67,7 +102,7 @@ export default function WebAccount({
           perfil.
         </p>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+        <div className="mt-8 grid gap-3 sm:grid-cols-4">
           <div className="glass-soft p-4">
             <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">Cuenta</p>
             <p className="mt-2 truncate text-[13px] text-foam">{account.user.email}</p>
@@ -81,9 +116,14 @@ export default function WebAccount({
             <p className="mt-1 font-mono text-[10px] text-[var(--faint)]">activas o históricas</p>
           </div>
           <div className="glass-soft p-4">
+            <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">Pagos</p>
+            <p className="mt-2 text-[13px] text-foam">{pending.length ? `${pending.length} pendiente` : "al día"}</p>
+            <p className="mt-1 font-mono text-[10px] text-[var(--faint)]">transferencia + ticket</p>
+          </div>
+          <div className="glass-soft p-4">
             <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">Acceso</p>
             <p className="mt-2 text-[13px] text-foam">Clave por Gmail</p>
-            <p className="mt-1 font-mono text-[10px] text-[var(--faint)]">la misma clave viaja con la cuenta</p>
+            <p className="mt-1 font-mono text-[10px] text-[var(--faint)]">atada al HWID del equipo</p>
           </div>
         </div>
       </section>
@@ -105,7 +145,7 @@ export default function WebAccount({
             <div>
               <p className="text-[16px] font-medium text-foam">Todavía no hay una clave en esta cuenta.</p>
               <p className="mt-1.5 text-[12px] text-[var(--dim)]">
-                Elegí un plan y la clave sale al Gmail registrado y queda acá.
+                Elegí un plan, transferí el monto y subí el comprobante en el ticket.
               </p>
             </div>
             <Button onClick={onRenew}>Ver planes</Button>
@@ -170,8 +210,93 @@ export default function WebAccount({
             );
           })}
         </div>
+      </section>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-[#74acdf]/20 bg-[#74acdf]/[0.05] px-4 py-3.5">
+      <section className="mx-auto mt-10 w-full max-w-[1120px] px-5">
+        <h2 className="text-[15px] font-medium text-foam">Pedidos</h2>
+        {orders.length === 0 ? (
+          <p className="mt-3 font-mono text-[11px] text-[var(--faint)]">todavía no hay pedidos en esta cuenta.</p>
+        ) : (
+          <div className="mt-4 grid gap-3">
+            {orders.map((order) => {
+              const state = orderStatus(order.status);
+              const canUpload = order.status === "pending_transfer";
+              return (
+                <article
+                  key={order.id}
+                  className="glass flex flex-wrap items-center justify-between gap-3 p-4"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[12px] text-foam">{order.code ?? `#${order.id}`}</span>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
+                          state.tone === "ok"
+                            ? "border-mint/30 bg-mint/[0.08] text-mint/85"
+                            : state.tone === "bad"
+                              ? "border-[var(--danger)]/30 bg-[var(--danger)]/[0.07] text-[var(--danger)]"
+                              : "border-[var(--warn)]/30 bg-[var(--warn)]/[0.08] text-[var(--warn)]"
+                        }`}
+                      >
+                        {state.label}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-mono text-[10.5px] text-[var(--faint)]">
+                      {order.plan} · {order.days} días · {money(order)} · {formatDate(order.createdAt)}
+                    </p>
+                    {order.note && <p className="mt-1 text-[11px] text-[var(--dim)]">{order.note}</p>}
+                  </div>
+                  {canUpload ? (
+                    <Button size="sm" onClick={() => onOpenOrder(order)}>
+                      <FileUp className="size-3.5" />
+                      Subir comprobante
+                    </Button>
+                  ) : (
+                    <span className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--faint)]">
+                      <Landmark className="size-3" /> transferencia
+                    </span>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="mx-auto mt-10 w-full max-w-[1120px] px-5">
+        <h2 className="text-[15px] font-medium text-foam">Tickets</h2>
+        {tickets.length === 0 ? (
+          <p className="mt-3 font-mono text-[11px] text-[var(--faint)]">sin tickets abiertos.</p>
+        ) : (
+          <div className="mt-4 grid gap-3">
+            {tickets.map((ticket) => (
+              <article key={ticket.id} className="glass flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Ticket className="size-3.5 text-mint/60" />
+                    <span className="text-[12.5px] text-foam">
+                      #{ticket.id} · {ticket.subject}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--faint)]">
+                      {ticket.status === "open" ? "en revisión" : ticket.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-mono text-[10.5px] text-[var(--faint)]">
+                    {formatDate(ticket.createdAt)}
+                    {ticket.hasReceipt ? " · comprobante adjunto" : ""}
+                  </p>
+                  {ticket.adminNote && (
+                    <p className="mt-1 text-[11px] text-[var(--dim)]">Admin: {ticket.adminNote}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mx-auto mt-10 w-full max-w-[1120px] px-5">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#74acdf]/20 bg-[#74acdf]/[0.05] px-4 py-3.5">
           <KeyRound className="size-4 text-[#a9d4f5]" />
           <p className="text-[12px] leading-relaxed text-[var(--dim)]">
             Para usar el spoofer, abrí <b className="text-foam">YaguaSpoof.exe</b> e iniciá sesión con{" "}

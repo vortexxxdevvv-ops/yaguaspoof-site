@@ -199,7 +199,7 @@ export default function Landing({
 
       <div className="relative z-2 mx-auto mt-2 flex w-full max-w-[1100px] flex-wrap items-center justify-center gap-x-7 gap-y-3 px-5 font-mono text-[10px] uppercase tracking-[0.14em] text-foam/35">
         <span className="flex items-center gap-2">
-          <ShieldCheck className="size-3.5 text-mint/60" /> pago seguro stripe
+          <ShieldCheck className="size-3.5 text-mint/60" /> pago por transferencia
         </span>
         <span className="flex items-center gap-2">
           <Mail className="size-3.5 text-mint/60" /> clave por gmail

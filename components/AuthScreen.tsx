@@ -82,7 +82,7 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
 
           <div className="relative flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-foam/35">
             <ShieldCheck className="size-3.5 text-mint/70" />
-            pago protegido · stripe
+            pago por transferencia · ticket
           </div>
         </aside>
 

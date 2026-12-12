@@ -21,10 +21,45 @@ export type AccountLicense = {
   active: boolean;
 };
 
+export type OrderInfo = {
+  id: number;
+  code: string | null;
+  plan: string;
+  days: number;
+  amount: number;
+  currency: string;
+  status: string;
+  method: string;
+  note: string | null;
+  hwid: string | null;
+  createdAt: number;
+  reviewedAt: number | null;
+};
+
+export type TicketInfo = {
+  id: number;
+  orderId: number | null;
+  subject: string;
+  status: string;
+  adminNote: string | null;
+  hasReceipt: boolean;
+  createdAt: number;
+};
+
+export type BankInfo = {
+  alias: string;
+  cbu: string;
+  holder: string;
+  notes: string;
+  currency: string;
+};
+
 export type Account = {
   user: { id: number; email: string; createdAt: number };
   license: AccountLicense | null;
   licenses?: AccountLicense[];
+  orders?: OrderInfo[];
+  tickets?: TicketInfo[];
 };
 
 export type PlansResponse = {
@@ -97,11 +132,38 @@ export const api = {
     return request<PlansResponse>("/api/plans");
   },
   checkout(token: string, planId: string, billing: Billing) {
-    return request<{ url: string }>("/api/checkout", {
+    return request<{ url: string; order: OrderInfo; bank: BankInfo; plan: { id: string; name: string; days: number }; price: number }>(
+      "/api/checkout",
+      {
+        method: "POST",
+        headers: tokenHeader(token),
+        body: JSON.stringify({ planId, billing }),
+      },
+    );
+  },
+  createTicket(token: string, orderId: number, subject: string, message: string, receipt: File) {
+    const form = new FormData();
+    form.set("orderId", String(orderId));
+    form.set("subject", subject);
+    form.set("message", message);
+    form.set("receipt", receipt);
+    return fetch("/api/tickets", {
       method: "POST",
-      headers: tokenHeader(token),
-      body: JSON.stringify({ planId, billing }),
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    }).then(async (res) => {
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new ApiError(
+          (body as { error?: string } | null)?.error ?? "no se pudo enviar el ticket",
+          res.status,
+        );
+      }
+      return body as { ticket: TicketInfo; orderCode: string | null };
     });
+  },
+  bank() {
+    return request<{ bank: BankInfo }>("/api/bank");
   },
   trial(token: string) {
     return request<{ license: AccountLicense }>("/api/trial", {
