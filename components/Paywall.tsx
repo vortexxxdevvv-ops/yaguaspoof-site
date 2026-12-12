@@ -35,6 +35,7 @@ export default function Paywall({
   onBack,
   onLogout,
   onTransfer,
+  autoRedeem,
   continueLabel = "Continuar a la activación",
 }: {
   token: string;
@@ -47,6 +48,7 @@ export default function Paywall({
   onBack?: () => void;
   onLogout: () => void;
   onTransfer: (planId: string, billing: Billing) => void;
+  autoRedeem?: boolean;
   continueLabel?: string;
 }) {
   const [modal, setModal] = useState<ModalState>(null);
@@ -131,6 +133,13 @@ export default function Paywall({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPlan, vitraPlans]);
 
+  /* Entrando con "Activar clave": abre el canje sin pasar por un plan. */
+  useEffect(() => {
+    if (!autoRedeem) return;
+    setRedeemError("");
+    setRedeemOpen(true);
+  }, [autoRedeem]);
+
   const modalAmount = (plan: VitraPlan, chosen: Billing) =>
     chosen === "yearly" ? plan.yearly * 12 : plan.monthly;
   const modalDays = (chosen: Billing) => (chosen === "yearly" ? 365 : 30);
@@ -169,17 +178,22 @@ export default function Paywall({
           Se paga por transferencia. Elegís el plan, transferís el monto exacto, abrís el ticket con el
           comprobante y la clave se emite cuando el pago se acredita.
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            setRedeemOpen(true);
-            setRedeemError("");
-          }}
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.05] px-4 py-2 text-[11.5px] text-mint/85 transition hover:border-mint/45 hover:text-mint"
-        >
-          <Sparkles className="size-3.5" />
-          ¿Te pasaron una clave? Canjearla acá
-        </button>
+        <div className="mx-auto mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-end gap-3 px-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-foam/30">
+            ¿ya tenés una clave? sirve cualquiera de los tres planes
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setRedeemOpen(true);
+              setRedeemError("");
+            }}
+            className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.05] px-4 py-2 text-[11.5px] text-mint/85 transition hover:border-mint/45 hover:text-mint"
+          >
+            <Sparkles className="size-3.5" />
+            Activar clave
+          </button>
+        </div>
       </div>
 
       <div className="pricing-skin mt-2">
@@ -300,8 +314,8 @@ export default function Paywall({
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint/70">Canje</p>
             <h3 className="mt-2 text-[21px] font-semibold text-foam">Pegá tu clave.</h3>
             <p className="mt-1 text-[12px] leading-relaxed text-[var(--dim)]">
-              Sirve una clave comprada o una que te haya pasado el dueño del producto. Queda atada a
-              esta cuenta.
+              Sirve cualquier clave de YaguaSpoof: Free, Standard o Pro, mensual o anual. No hace falta
+              elegir un plan. La clave queda atada a esta cuenta.
             </p>
             <input
               className="field mt-5"

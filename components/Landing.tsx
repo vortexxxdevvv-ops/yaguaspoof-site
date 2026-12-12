@@ -36,6 +36,7 @@ export default function Landing({
   onSelectPlan,
   onLogin,
   onRegister,
+  onRedeem,
 }: {
   plansData: PlansResponse | null;
   plansError: string;
@@ -43,6 +44,7 @@ export default function Landing({
   onSelectPlan: (planId: string, billing: VitraBilling) => void;
   onLogin: () => void;
   onRegister: () => void;
+  onRedeem: () => void;
 }) {
   const vitraPlans = useMemo<VitraPlan[]>(
     () =>
@@ -169,6 +171,19 @@ export default function Landing({
           Facturación mensual o anual. La clave se emite al confirmar el pago, llega a tu Gmail y queda
           guardada en tu cuenta.
         </p>
+        <div className="mx-auto mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-end gap-3 px-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-foam/30">
+            ¿ya tenés una clave? sirve cualquiera de los tres planes
+          </span>
+          <button
+            type="button"
+            onClick={onRedeem}
+            className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.05] px-4 py-2 text-[11.5px] text-mint/85 transition hover:border-mint/45 hover:text-mint"
+          >
+            <KeyRound className="size-3.5" />
+            Activar clave
+          </button>
+        </div>
       </section>
 
       {plansData ? (

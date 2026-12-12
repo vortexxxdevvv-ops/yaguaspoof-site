@@ -39,12 +39,14 @@ export default function WebAccount({
   onLogout,
   onOpenOrder,
   onRefresh,
+  onRedeem,
 }: {
   account: Account;
   onRenew: () => void;
   onLogout: () => void;
   onOpenOrder: (order: OrderInfo) => void;
   onRefresh: () => void;
+  onRedeem: () => void;
 }) {
   const [revealed, setRevealed] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -131,10 +133,16 @@ export default function WebAccount({
       <section className="mx-auto mt-10 w-full max-w-[1120px] px-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[15px] font-medium text-foam">Historial de licencias</h2>
-          <Button size="sm" onClick={onRenew}>
-            <CreditCard className="size-3.5" />
-            Comprar o renovar
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={onRedeem}>
+              <KeyRound className="size-3.5" />
+              Activar clave
+            </Button>
+            <Button size="sm" onClick={onRenew}>
+              <CreditCard className="size-3.5" />
+              Comprar o renovar
+            </Button>
+          </div>
         </div>
 
         {licenses.length === 0 && (

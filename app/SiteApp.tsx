@@ -35,6 +35,7 @@ export default function SiteApp() {
   const [pendingPlan, setPendingPlan] = useState("");
   const [pendingBilling, setPendingBilling] = useState<Billing>("monthly");
   const [pendingOrder, setPendingOrder] = useState<OrderInfo | null>(null);
+  const [redeemIntent, setRedeemIntent] = useState(false);
   const [nonce, setNonce] = useState(0);
 
   const loadPlans = useCallback(async () => {
@@ -87,7 +88,7 @@ export default function SiteApp() {
     session.write(nextToken);
     setToken(nextToken);
     setAccount(nextAccount);
-    setPhase(pendingPlan ? "paywall" : "account");
+    setPhase(pendingPlan || redeemIntent ? "paywall" : "account");
   };
 
   const logout = () => {
@@ -96,6 +97,7 @@ export default function SiteApp() {
     setAccount(null);
     setPendingPlan("");
     setPendingOrder(null);
+    setRedeemIntent(false);
     setPhase("landing");
   };
 
@@ -131,6 +133,19 @@ export default function SiteApp() {
     setPendingBilling(billing);
     setPendingOrder(null);
     setPhase("transfer");
+  };
+
+  /* Con clave en mano no hace falta plan: directo al canje. */
+  const openRedeem = () => {
+    setPendingPlan("");
+    setPendingOrder(null);
+    setRedeemIntent(true);
+    if (token) {
+      setPhase("paywall");
+      return;
+    }
+    setAuthMode("login");
+    setPhase("auth");
   };
 
   const content = () => {
@@ -186,6 +201,7 @@ export default function SiteApp() {
             setAuthMode("register");
             setPhase("auth");
           }}
+          onRedeem={openRedeem}
         />
       );
     }
@@ -228,6 +244,7 @@ export default function SiteApp() {
             onSelectPlan={choosePlan}
             onLogin={() => setPhase("auth")}
             onRegister={() => setPhase("auth")}
+            onRedeem={openRedeem}
           />
         );
       }
@@ -238,16 +255,19 @@ export default function SiteApp() {
           plansData={plansData}
           autoPlan={pendingPlan || undefined}
           autoBilling={pendingBilling}
+          autoRedeem={redeemIntent}
           continueLabel="Ver mi cuenta"
           onLicense={onLicense}
           onTransfer={openTransfer}
           onContinue={() => {
             setPendingPlan("");
+            setRedeemIntent(false);
             setPhase("account");
             void refreshAccount();
           }}
           onBack={() => {
             setPendingPlan("");
+            setRedeemIntent(false);
             setPhase("account");
           }}
           onLogout={logout}
@@ -298,6 +318,7 @@ export default function SiteApp() {
         }}
         onLogout={logout}
         onRefresh={() => void refreshAccount()}
+        onRedeem={openRedeem}
         onOpenOrder={(order) => {
           setPendingOrder(order);
           setPhase("transfer");
