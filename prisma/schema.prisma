@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String
+  lastHwid     String?
+  createdAt    DateTime  @default(now())
+  licenses     License[]
+  orders       Order[]
+}
+
+model License {
+  id            Int      @id @default(autoincrement())
+  key           String   @unique
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          String
+  planName      String
+  days          Int
+  issuedAt      DateTime @default(now())
+  expiresAt     DateTime
+  hwid          String?
+  stripeSession String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          String
+  days          Int
+  amount        Int
+  currency      String
+  status        String   @default("pending")
+  stripeSession String?
+  hwid          String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

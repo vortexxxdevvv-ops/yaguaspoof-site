@@ -1,0 +1,29 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { prisma } from "@/lib/db";
+import { hashPassword, mintToken } from "@/lib/auth";
+import { fail, publicUser, readJson } from "@/lib/api-helpers";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type Body = { email?: string; password?: string };
+
+export async function POST(req: NextRequest) {
+  const body = await readJson<Body>(req);
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const password = String(body?.password ?? "");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("correo inválido");
+  if (password.length < 8) return fail("la contraseña necesita 8 caracteres o más");
+
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) return fail("esa cuenta ya existe", 409);
+
+  try {
+    const user = await prisma.user.create({
+      data: { email, passwordHash: await hashPassword(password) },
+    });
+    return NextResponse.json({ token: mintToken(user.id, user.email), user: publicUser(user) });
+  } catch {
+    return fail("no se pudo crear la cuenta", 500);
+  }
+}
