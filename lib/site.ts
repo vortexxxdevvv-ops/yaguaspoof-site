@@ -10,7 +10,8 @@ export type BankInfo = {
 
 export function bankInfo(): BankInfo {
   return {
-    alias: process.env.BANK_ALIAS ?? "yagua.store",
+    // Sin alias real no se muestra uno inventado: el CBU/CVU es el destino.
+    alias: (process.env.BANK_ALIAS ?? "").trim(),
     cbu: process.env.BANK_CBU ?? "",
     holder: process.env.BANK_HOLDER ?? "YaguaSpoof",
     notes:

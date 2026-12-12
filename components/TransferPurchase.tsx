@@ -191,8 +191,8 @@ export default function TransferPurchase({
               <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">Datos bancarios</p>
               {bank ? (
                 <div className="mt-3 grid gap-2.5">
-                  <div className="kv"><span>alias</span><b className="text-foam">{bank.alias}</b></div>
-                  {bank.cbu && <div className="kv"><span>cbu/cvu</span><b className="text-foam">{bank.cbu}</b></div>}
+                  <div className="kv"><span>cbu/cvu</span><b className="text-foam">{bank.cbu}</b></div>
+                  {bank.alias && <div className="kv"><span>alias</span><b className="text-foam">{bank.alias}</b></div>}
                   <div className="kv"><span>titular</span><b>{bank.holder}</b></div>
                   <div className="kv"><span>moneda</span><b>{bank.currency}</b></div>
                   <button
