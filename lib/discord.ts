@@ -5,6 +5,8 @@ export type TicketNotice = {
   subject: string;
   message: string;
   email: string;
+  userId: number;
+  hwid: string | null;
   orderCode: string | null;
   planName: string | null;
   days: number | null;
@@ -16,12 +18,18 @@ export type TicketNotice = {
   publicUrl: string;
 };
 
-export async function sendTicketToDiscord(notice: TicketNotice) {
-  const url = process.env.DISCORD_WEBHOOK_URL ?? "";
-  if (!url) return { sent: false, reason: "no_webhook" };
+const STATE_LABEL: Record<string, string> = {
+  pending_transfer: "pendiente",
+  paid: "pagado",
+  rejected: "rechazado",
+  trial: "prueba",
+};
 
+export function ticketEmbed(notice: TicketNotice, orderStatus = "pending_transfer") {
   const fields = [
     { name: "cuenta", value: notice.email, inline: true },
+    { name: "usuario", value: `#${notice.userId}`, inline: true },
+    { name: "ticket", value: `#${notice.ticketId}`, inline: true },
     { name: "pedido", value: notice.orderCode ?? "—", inline: true },
     {
       name: "plan",
@@ -36,37 +44,105 @@ export async function sendTicketToDiscord(notice: TicketNotice) {
           : `${(notice.currency ?? "USD").toUpperCase()} ${(notice.amount / 100).toFixed(2)}`,
       inline: true,
     },
-    { name: "ticket", value: `#${notice.ticketId}`, inline: true },
+    { name: "HWID", value: "`" + (notice.hwid || "sin HWID registrado") + "`", inline: false },
+    { name: "estado", value: STATE_LABEL[orderStatus] ?? orderStatus, inline: true },
   ];
 
-  const payload: Record<string, unknown> = {
-    username: "YaguaSpoof",
-    embeds: [
-      {
-        title: `Comprobante · ${notice.subject.slice(0, 200)}`,
-        description: notice.message.slice(0, 1500) || "(sin mensaje)",
-        color: COLORS.pending,
-        fields,
-        footer: { text: "Aprobá desde el panel de admin" },
-        timestamp: new Date().toISOString(),
-        url: notice.orderCode ? `${notice.publicUrl}/?order=${notice.orderCode}` : notice.publicUrl,
-      },
-    ],
+  return {
+    title: `Comprobante · ${notice.subject.slice(0, 200)}`,
+    description: notice.message.slice(0, 1500) || "(sin mensaje)",
+    color: COLORS.pending,
+    fields,
+    footer: { text: "Aprobá o rechazá con los botones de abajo" },
+    timestamp: new Date().toISOString(),
+    url: notice.orderCode ? `${notice.publicUrl}/?order=${notice.orderCode}` : notice.publicUrl,
+    ...(notice.receipt && notice.receipt.length > 0
+      ? { image: { url: "attachment://" + (notice.receiptName ?? "comprobante") } }
+      : {}),
   };
+}
+
+export function ticketButtons(ticketId: number) {
+  return [
+    {
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 3,
+          label: "Aprobar y emitir",
+          custom_id: `ygs:approve:${ticketId}`,
+          emoji: { name: "✅" },
+        },
+        {
+          type: 2,
+          style: 4,
+          label: "Rechazar",
+          custom_id: `ygs:reject:${ticketId}`,
+          emoji: { name: "⛔" },
+        },
+      ],
+    },
+  ];
+}
+
+function botConfig() {
+  const token = process.env.DISCORD_BOT_TOKEN ?? "";
+  const channel = process.env.DISCORD_ADMIN_CHANNEL_ID ?? "";
+  return token && channel ? { token, channel } : null;
+}
+
+/*
+ * Manda el comprobante al canal de admin. Con bot, el mensaje lleva botones y
+ * la aprobación solo ocurre desde Discord. Sin bot cae al webhook simple.
+ */
+export async function sendTicketToDiscord(notice: TicketNotice) {
+  const bot = botConfig();
+  const webhook = process.env.DISCORD_WEBHOOK_URL ?? "";
+  if (!bot && !webhook) return { sent: false, reason: "no_config" };
+
+  const embed = ticketEmbed(notice);
+
+  if (bot) {
+    const form = new FormData();
+    const payload: Record<string, unknown> = {
+      embeds: [embed],
+      components: ticketButtons(notice.ticketId),
+    };
+    if (notice.receipt && notice.receipt.length > 0) {
+      form.set(
+        "files[0]",
+        new Blob([new Uint8Array(notice.receipt)], { type: notice.receiptType ?? "application/octet-stream" }),
+        notice.receiptName ?? "comprobante",
+      );
+    }
+    form.set("payload_json", JSON.stringify(payload));
+    try {
+      const res = await fetch(`https://discord.com/api/v10/channels/${bot.channel}/messages`, {
+        method: "POST",
+        headers: { Authorization: `Bot ${bot.token}` },
+        body: form,
+      });
+      if (!res.ok) console.error("[discord] bot message", res.status, await res.text().catch(() => ""));
+      return { sent: res.ok, status: res.status, mode: "bot" };
+    } catch (error) {
+      console.error("[discord] bot fetch", error);
+      return { sent: false, reason: "fetch_failed" };
+    }
+  }
 
   const form = new FormData();
   if (notice.receipt && notice.receipt.length > 0) {
-    const blob = new Blob([new Uint8Array(notice.receipt)], {
-      type: notice.receiptType ?? "application/octet-stream",
-    });
-    form.set("files[0]", blob, notice.receiptName ?? "comprobante");
-    (payload.embeds as Array<Record<string, unknown>>)[0].image = { url: "attachment://" + (notice.receiptName ?? "comprobante") };
+    form.set(
+      "files[0]",
+      new Blob([new Uint8Array(notice.receipt)], { type: notice.receiptType ?? "application/octet-stream" }),
+      notice.receiptName ?? "comprobante",
+    );
   }
-  form.set("payload_json", JSON.stringify(payload));
-
+  form.set("payload_json", JSON.stringify({ username: "YaguaSpoof", embeds: [embed] }));
   try {
-    const res = await fetch(url, { method: "POST", body: form });
-    return { sent: res.ok, status: res.status };
+    const res = await fetch(webhook, { method: "POST", body: form });
+    return { sent: res.ok, status: res.status, mode: "webhook" };
   } catch (error) {
     console.error("[discord] webhook", error);
     return { sent: false, reason: "fetch_failed" };

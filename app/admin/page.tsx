@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Download, Loader2, LockKeyhole, RefreshCw, Ticket, Trash2, X } from "lucide-react";
+import { Download, Loader2, LockKeyhole, RefreshCw, Ticket, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PoolBackground from "@/components/PoolBackground";
 
@@ -90,7 +90,6 @@ export default function AdminPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notes, setNotes] = useState<Record<number, string>>({});
   const [working, setWorking] = useState<string | null>(null);
 
   useEffect(() => {
@@ -165,25 +164,27 @@ export default function AdminPage() {
     window.history.replaceState(null, "", url.toString());
   };
 
-  const actTicket = async (ticket: AdminTicket, action: "approve" | "reject") => {
-    setWorking(`t${ticket.id}`);
+  const authHeaders = useCallback((): Record<string, string> => {
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (key) headers["x-admin-key"] = key;
+    return headers;
+  }, [key, token]);
+
+  const openReceipt = async (ticket: AdminTicket) => {
     setError("");
     try {
-      const res = await fetch(`/api/admin/tickets/${ticket.id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-key": key },
-        body: JSON.stringify({ action, note: notes[ticket.id]?.trim() || undefined }),
-      });
-      const body = await res.json().catch(() => null);
+      const res = await fetch(`/api/admin/tickets/${ticket.id}/receipt`, { headers: authHeaders() });
       if (!res.ok) {
-        setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
+        setError("no se pudo abrir el comprobante");
         return;
       }
-      await load(key, token, "tickets", filter);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
-      setError("no se pudo completar la acción");
-    } finally {
-      setWorking(null);
+      setError("no se pudo abrir el comprobante");
     }
   };
 
@@ -194,7 +195,7 @@ export default function AdminPage() {
     try {
       const res = await fetch(`/api/admin/orders/${order.id}`, {
         method: "DELETE",
-        headers: { "x-admin-key": key },
+        headers: authHeaders(),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok) {
@@ -216,7 +217,7 @@ export default function AdminPage() {
     try {
       const res = await fetch(`/api/admin/users/${user.id}`, {
         method: "DELETE",
-        headers: { "x-admin-key": key },
+        headers: authHeaders(),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok) {
@@ -380,48 +381,21 @@ export default function AdminPage() {
                         </div>
 
                         {ticket.hasReceipt && (
-                          <a
-                            href={`/api/admin/tickets/${ticket.id}/receipt?key=${encodeURIComponent(key)}`}
-                            target="_blank"
-                            rel="noreferrer"
+                          <button
+                            type="button"
+                            onClick={() => void openReceipt(ticket)}
                             className="flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-[11px] text-[var(--dim)] transition hover:bg-mint/[0.07] hover:text-foam"
                           >
                             <Download className="size-3" />
                             {ticket.receiptName ?? "comprobante"}
-                          </a>
+                          </button>
                         )}
                       </div>
 
                       {ticket.status === "open" && (
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <input
-                            className="field h-9 flex-1 py-0 text-[11.5px]"
-                            placeholder="nota para el usuario (opcional)"
-                            value={notes[ticket.id] ?? ""}
-                            onChange={(event) => setNotes((prev) => ({ ...prev, [ticket.id]: event.target.value }))}
-                          />
-                          <Button
-                            size="sm"
-                            disabled={working === `t${ticket.id}`}
-                            onClick={() => void actTicket(ticket, "approve")}
-                          >
-                            {working === `t${ticket.id}` ? (
-                              <Loader2 className="size-3.5 animate-spin" />
-                            ) : (
-                              <Check className="size-3.5" />
-                            )}
-                            Aprobar y emitir
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={working === `t${ticket.id}`}
-                            onClick={() => void actTicket(ticket, "reject")}
-                          >
-                            <X className="size-3.5" />
-                            Rechazar
-                          </Button>
-                        </div>
+                        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-foam/35">
+                          se aprueba desde el bot de Discord
+                        </p>
                       )}
                     </article>
                   ))}

@@ -59,6 +59,8 @@ export async function POST(req: NextRequest) {
     subject: ticket.subject,
     message,
     email: user.email,
+    userId: user.id,
+    hwid: order.hwid ?? user.lastHwid ?? null,
     orderCode: order.code,
     planName: plan?.name ?? order.plan,
     days: order.days,
