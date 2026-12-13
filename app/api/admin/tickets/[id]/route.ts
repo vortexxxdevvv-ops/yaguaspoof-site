@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 type Body = { action?: "approve" | "reject"; note?: string };
 
 export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
-  if (!adminOk(req)) return fail("admin key inválida", 401);
+  if (!(await adminOk(req))) return fail("admin key inválida", 401);
   const { id } = await context.params;
   const ticketId = Number(id);
   if (!ticketId) return fail("ticket inválido");

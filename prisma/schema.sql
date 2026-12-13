@@ -6,9 +6,12 @@ CREATE TABLE IF NOT EXISTS "User" (
   "id"           SERIAL PRIMARY KEY,
   "email"        TEXT NOT NULL UNIQUE,
   "passwordHash" TEXT NOT NULL,
+  "role"         TEXT NOT NULL DEFAULT 'user',
   "lastHwid"     TEXT,
   "createdAt"    TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "role" TEXT NOT NULL DEFAULT 'user';
 
 CREATE TABLE IF NOT EXISTS "License" (
   "id"            SERIAL PRIMARY KEY,

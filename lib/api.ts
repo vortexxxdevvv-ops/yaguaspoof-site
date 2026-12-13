@@ -55,7 +55,7 @@ export type BankInfo = {
 };
 
 export type Account = {
-  user: { id: number; email: string; createdAt: number };
+  user: { id: number; email: string; role?: string; createdAt: number };
   license: AccountLicense | null;
   licenses?: AccountLicense[];
   orders?: OrderInfo[];

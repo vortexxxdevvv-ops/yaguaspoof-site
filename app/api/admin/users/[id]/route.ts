@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /* Borra la cuenta entera: licencias, pedidos y tickets caen en cascada. */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
-  if (!adminOk(req)) return fail("admin key inválida", 401);
+  if (!(await adminOk(req))) return fail("admin key inválida", 401);
   const { id } = await context.params;
   const userId = Number(id);
   if (!userId) return fail("cuenta inválida");

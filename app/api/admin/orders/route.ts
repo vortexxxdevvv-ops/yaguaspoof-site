@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+﻿import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { fail } from "@/lib/api-helpers";
 import { adminOk } from "@/lib/admin";
@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  if (!adminOk(req)) return fail("admin key inválida", 401);
+  if (!(await adminOk(req))) return fail("admin key invÃ¡lida", 401);
 
   const status = req.nextUrl.searchParams.get("status") ?? "all";
   const where = status === "all" ? {} : { status };

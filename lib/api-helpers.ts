@@ -13,6 +13,7 @@ export function publicUser(user: User) {
   return {
     id: user.id,
     email: user.email,
+    role: user.role,
     createdAt: Math.floor(user.createdAt.getTime() / 1000),
   };
 }

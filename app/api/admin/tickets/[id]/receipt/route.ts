@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
-  if (!adminOk(req)) return fail("admin key inválida", 401);
+  if (!(await adminOk(req))) return fail("admin key inválida", 401);
   const { id } = await context.params;
   const ticket = await prisma.ticket.findUnique({ where: { id: Number(id) } });
   if (!ticket || !ticket.receipt) return fail("comprobante inexistente", 404);

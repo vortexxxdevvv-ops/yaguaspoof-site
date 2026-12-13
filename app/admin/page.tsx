@@ -82,6 +82,7 @@ function activeLicense(licenses: LicenseInfo[]) {
 export default function AdminPage() {
   const [key, setKey] = useState("");
   const [input, setInput] = useState("");
+  const [token, setToken] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("tickets");
   const [filter, setFilter] = useState<string>("open");
   const [tickets, setTickets] = useState<AdminTicket[]>([]);
@@ -93,6 +94,8 @@ export default function AdminPage() {
   const [working, setWorking] = useState<string | null>(null);
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("s531.token");
+    if (saved) setToken(saved);
     const fromUrl = new URLSearchParams(window.location.search).get("key");
     const stored = window.localStorage.getItem("ygs.admin.key");
     const found = fromUrl || stored || "";
@@ -103,39 +106,47 @@ export default function AdminPage() {
     }
   }, []);
 
-  const load = useCallback(async (current: string, which: Tab, status: string) => {
-    if (!current) return;
-    setBusy(true);
-    setError("");
-    try {
-      const path =
-        which === "tickets"
-          ? `/api/admin/tickets?status=${status}`
-          : which === "orders"
-            ? `/api/admin/orders?status=${status}`
-            : "/api/admin/users";
-      const res = await fetch(path, { headers: { "x-admin-key": current }, cache: "no-store" });
-      const body = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
-        return;
+  const authReady = Boolean(token || key);
+
+  const load = useCallback(
+    async (currentKey: string, currentToken: string | null, which: Tab, status: string) => {
+      if (!currentKey && !currentToken) return;
+      setBusy(true);
+      setError("");
+      const headers: Record<string, string> = currentToken
+        ? { Authorization: `Bearer ${currentToken}` }
+        : { "x-admin-key": currentKey };
+      try {
+        const path =
+          which === "tickets"
+            ? `/api/admin/tickets?status=${status}`
+            : which === "orders"
+              ? `/api/admin/orders?status=${status}`
+              : "/api/admin/users";
+        const res = await fetch(path, { headers, cache: "no-store" });
+        const body = await res.json().catch(() => null);
+        if (!res.ok) {
+          setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
+          return;
+        }
+        if (which === "tickets") setTickets((body as { tickets: AdminTicket[] }).tickets);
+        else if (which === "orders") setOrders((body as { orders: AdminOrder[] }).orders);
+        else setUsers((body as { users: AdminUser[] }).users);
+      } catch {
+        setError("sin conexión con el servidor");
+      } finally {
+        setBusy(false);
       }
-      if (which === "tickets") setTickets((body as { tickets: AdminTicket[] }).tickets);
-      else if (which === "orders") setOrders((body as { orders: AdminOrder[] }).orders);
-      else setUsers((body as { users: AdminUser[] }).users);
-    } catch {
-      setError("sin conexión con el servidor");
-    } finally {
-      setBusy(false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   useEffect(() => {
-    if (!key) return;
-    if (tab === "tickets") void load(key, "tickets", filter);
-    if (tab === "orders") void load(key, "orders", filter);
-    if (tab === "users") void load(key, "users", filter);
-  }, [key, tab, filter, load]);
+    if (!authReady) return;
+    if (tab === "tickets") void load(key, token, "tickets", filter);
+    if (tab === "orders") void load(key, token, "orders", filter);
+    if (tab === "users") void load(key, token, "users", filter);
+  }, [key, token, authReady, tab, filter, load]);
 
   const actTicket = async (ticket: AdminTicket, action: "approve" | "reject") => {
     setWorking(`t${ticket.id}`);
@@ -151,7 +162,7 @@ export default function AdminPage() {
         setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
         return;
       }
-      await load(key, "tickets", filter);
+      await load(key, token, "tickets", filter);
     } catch {
       setError("no se pudo completar la acción");
     } finally {
@@ -173,7 +184,7 @@ export default function AdminPage() {
         setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
         return;
       }
-      await load(key, "orders", filter);
+      await load(key, token, "orders", filter);
     } catch {
       setError("no se pudo eliminar el pedido");
     } finally {
@@ -195,7 +206,7 @@ export default function AdminPage() {
         setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
         return;
       }
-      await load(key, "users", filter);
+      await load(key, token, "users", filter);
     } catch {
       setError("no se pudo eliminar la cuenta");
     } finally {
@@ -240,7 +251,7 @@ export default function AdminPage() {
                     {item === "tickets" ? "tickets" : item === "orders" ? "pedidos" : "cuentas"}
                   </button>
                 ))}
-                <Button variant="ghost" size="sm" disabled={busy} onClick={() => void load(key, tab, filter)}>
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => void load(key, token, tab, filter)}>
                   {busy ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
                   Actualizar
                 </Button>
@@ -287,7 +298,7 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {key && (
+              {authReady && (
                 <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10.5px] text-[var(--faint)]">
                   <span>{counts.tickets} tickets</span>
                   <span>{counts.orders} pedidos</span>
@@ -313,9 +324,9 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {!key && (
+              {!authReady && (
                 <p className="mt-6 font-mono text-[11px] text-[var(--faint)]">
-                  pegá la llave de admin para ver tickets, pedidos y cuentas.
+                  entrá con tu cuenta de admin, o pegá la llave para ver tickets, pedidos y cuentas.
                 </p>
               )}
 
@@ -402,7 +413,7 @@ export default function AdminPage() {
                       )}
                     </article>
                   ))}
-                  {key && tickets.length === 0 && !busy && (
+                  {authReady && tickets.length === 0 && !busy && (
                     <p className="font-mono text-[11px] text-[var(--faint)]">sin tickets en esta vista.</p>
                   )}
                 </div>
@@ -454,7 +465,7 @@ export default function AdminPage() {
                       </article>
                     );
                   })}
-                  {key && orders.length === 0 && !busy && (
+                  {authReady && orders.length === 0 && !busy && (
                     <p className="font-mono text-[11px] text-[var(--faint)]">sin pedidos en esta vista.</p>
                   )}
                 </div>
@@ -499,7 +510,7 @@ export default function AdminPage() {
                       </article>
                     );
                   })}
-                  {key && users.length === 0 && !busy && (
+                  {authReady && users.length === 0 && !busy && (
                     <p className="font-mono text-[11px] text-[var(--faint)]">no hay cuentas.</p>
                   )}
                 </div>

@@ -79,6 +79,15 @@ export default function WebAccount({
             <Mail className="size-3.5 text-mint/60" />
             {account.user.email}
           </span>
+          {account.user.role === "admin" && (
+            <a
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-mint/30 bg-mint/[0.07] px-2.5 py-1.5 text-[11px] text-mint/85 transition hover:border-mint/50 hover:text-mint"
+            >
+              <ShieldCheck className="size-3.5" />
+              Panel de admin
+            </a>
+          )}
           <Button variant="ghost" size="sm" onClick={onRefresh}>
             <RefreshCw className="size-3.5" />
             Actualizar

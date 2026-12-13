@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * el spoofer deja de validar contra el servidor y el panel web queda sin clave.
  */
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
-  if (!adminOk(req)) return fail("admin key inválida", 401);
+  if (!(await adminOk(req))) return fail("admin key inválida", 401);
   const { id } = await context.params;
   const orderId = Number(id);
   if (!orderId) return fail("pedido inválido");

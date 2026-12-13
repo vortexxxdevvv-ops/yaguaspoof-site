@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, mintToken } from "@/lib/auth";
 import { fail, publicUser, readJson } from "@/lib/api-helpers";
+import { adminEmails } from "@/lib/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,9 +19,11 @@ export async function POST(req: NextRequest) {
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return fail("esa cuenta ya existe", 409);
 
+  const role = adminEmails().includes(email) ? "admin" : "user";
+
   try {
     const user = await prisma.user.create({
-      data: { email, passwordHash: await hashPassword(password) },
+      data: { email, passwordHash: await hashPassword(password), role },
     });
     return NextResponse.json({ token: mintToken(user.id, user.email), user: publicUser(user) });
   } catch {
