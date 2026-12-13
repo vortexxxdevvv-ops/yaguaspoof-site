@@ -1,30 +1,17 @@
 import { createPublicKey, verify } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { approveTicket, rejectTicket } from "@/lib/approve";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type Embed = {
-  title?: string;
-  description?: string;
-  color?: number;
-  fields?: { name: string; value: string; inline?: boolean }[];
-  footer?: { text: string };
-  timestamp?: string;
-  url?: string;
-  image?: { url: string };
-};
-
 type Interaction = {
   type: number;
-  data?: {
-    custom_id?: string;
-    component_type?: number;
-  };
+  token?: string;
+  application_id?: string;
+  data?: { custom_id?: string; component_type?: number };
   member?: { user?: { username?: string; global_name?: string } };
   user?: { username?: string; global_name?: string };
-  message?: { embeds?: Embed[] };
+  message?: { embeds?: Array<{ image?: { url?: string } }> };
 };
 
 function signatureOk(body: string, signature: string | null, timestamp: string | null) {
@@ -57,16 +44,6 @@ function ephemeral(message: string) {
   return NextResponse.json({ type: 4, data: { content: message, flags: 64 } });
 }
 
-function updatedEmbed(original: Embed | undefined, state: string, color: number): Embed {
-  const base: Embed = original ? { ...original } : { title: "Comprobante" };
-  const fields = (base.fields ?? []).filter((field) => field.name !== "resultado");
-  fields.push({ name: "resultado", value: state, inline: false });
-  base.fields = fields;
-  base.color = color;
-  base.footer = { text: state };
-  return base;
-}
-
 export async function POST(req: NextRequest) {
   const body = await req.text();
   const signature = req.headers.get("x-signature-ed25519");
@@ -88,33 +65,30 @@ export async function POST(req: NextRequest) {
   const customId = payload.data?.custom_id ?? "";
   const match = /^ygs:(approve|reject):(\d+)$/.exec(customId);
   if (!match) return ephemeral("botón desconocido");
+
   const action = match[1] as "approve" | "reject";
   const ticketId = Number(match[2]);
   const actor = actorName(payload);
+  const origin = req.nextUrl.origin;
+  const secret = process.env.ADMIN_KEY ?? "";
 
-  const result =
-    action === "approve"
-      ? await approveTicket(ticketId, null, `discord:${actor}`)
-      : await rejectTicket(ticketId, null, `discord:${actor}`);
+  /*
+   * Discord corta la interacción a los 3 segundos. Se contesta el ACK en el
+   * acto (type 6 = "pensando") y el trabajo real corre en otra invocación, que
+   * al terminar edita el mensaje original con el resultado.
+   */
+  void fetch(`${origin}/api/discord/apply`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-ygs-apply": secret },
+    body: JSON.stringify({
+      ticketId,
+      action,
+      actor,
+      applicationId: payload.application_id ?? process.env.DISCORD_APPLICATION_ID ?? "",
+      interactionToken: payload.token ?? "",
+      imageUrl: payload.message?.embeds?.[0]?.image?.url ?? null,
+    }),
+  }).catch((error) => console.error("[discord] apply dispatch", error));
 
-  if (!result.ok) {
-    return ephemeral(`no se pudo ${action === "approve" ? "aprobar" : "rechazar"} el ticket #${ticketId}: ${result.error}`);
-  }
-
-  const approved = action === "approve";
-  const state = approved
-    ? result.already
-      ? `ya estaba aprobado · ${actor}`
-      : `aprobado por ${actor}${result.licenseKey ? " · clave emitida" : ""}`
-    : result.already
-      ? `ya estaba rechazado · ${actor}`
-      : `rechazado por ${actor}`;
-
-  return NextResponse.json({
-    type: 7,
-    data: {
-      embeds: [updatedEmbed(payload.message?.embeds?.[0], state, approved ? 0x9ff0e0 : 0xff8f9a)],
-      components: [],
-    },
-  });
+  return NextResponse.json({ type: 6 });
 }
