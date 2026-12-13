@@ -8,6 +8,7 @@ import Paywall from "@/components/Paywall";
 import WebAccount from "@/components/WebAccount";
 import TransferPurchase from "@/components/TransferPurchase";
 import PoolBackground from "@/components/PoolBackground";
+import { DiscordFab } from "@/components/DiscordLink";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -334,6 +335,7 @@ export default function SiteApp() {
       <div className="app-scroll">
         <div className="min-h-full">{content()}</div>
       </div>
+      <DiscordFab />
     </>
   );
 }
