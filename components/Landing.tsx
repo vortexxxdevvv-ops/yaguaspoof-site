@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, Cpu, Fingerprint, History, KeyRound, LogIn, Mail, Recycle, ShieldCheck, UserPlus } from "lucide-react";
 import VitraPricing, { type VitraBilling, type VitraPlan } from "@/components/ui/vitra-glass-pricing";
 import type { PlansResponse } from "@/lib/api";
@@ -223,6 +224,22 @@ export default function Landing({
           <Check className="size-3.5 text-mint/60" /> guardada en tu cuenta
         </span>
       </div>
+
+      <footer className="relative z-2 mx-auto mt-14 w-full max-w-[1100px] border-t border-[var(--line-soft)] px-5 pt-6">
+        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.14em] text-foam/40">
+          <Link href="/descargar" className="transition hover:text-mint/80">Descargar</Link>
+          <Link href="/faq" className="transition hover:text-mint/80">Preguntas</Link>
+          <Link href="/terminos" className="transition hover:text-mint/80">Términos</Link>
+          <Link href="/reembolsos" className="transition hover:text-mint/80">Reembolsos</Link>
+          <Link href="/privacidad" className="transition hover:text-mint/80">Privacidad</Link>
+          <a href="https://discord.gg/CjM9DUBVtA" target="_blank" rel="noreferrer" className="transition hover:text-mint/80">
+            Discord
+          </a>
+        </nav>
+        <p className="mt-3 text-center font-mono text-[9.5px] text-foam/25">
+          YaguaSpoof · licencias por asiento · {new Date().getFullYear()}
+        </p>
+      </footer>
     </div>
   );
 }

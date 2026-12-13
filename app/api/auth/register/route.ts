@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { hashPassword, mintToken } from "@/lib/auth";
 import { fail, publicUser, readJson } from "@/lib/api-helpers";
 import { adminEmails } from "@/lib/admin";
+import { clientIp, rateLimit, sweepRateLimits } from "@/lib/rate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,12 @@ export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin") ?? "";
   if (origin === "https://app.yaguaspoof.local") {
     return fail("la cuenta se crea en yagua.store, no desde el spoofer", 403, "register_web_only");
+  }
+
+  sweepRateLimits();
+  const limit = rateLimit(`register:${clientIp(req)}`, 6, 10 * 60 * 1000);
+  if (!limit.ok) {
+    return fail(`demasiados intentos, probá en ${limit.retryAfter}s`, 429, "rate_limited");
   }
 
   const body = await readJson<Body>(req);

@@ -188,6 +188,47 @@ export default function AdminPage() {
     }
   };
 
+  const resendTicket = async (ticket: AdminTicket) => {
+    setWorking(`r${ticket.id}`);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/tickets/${ticket.id}/resend`, {
+        method: "POST",
+        headers: authHeaders(),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.ok) {
+        setError("no se pudo reenviar a Discord");
+        return;
+      }
+    } catch {
+      setError("no se pudo reenviar a Discord");
+    } finally {
+      setWorking(null);
+    }
+  };
+
+  const releaseHwid = async (user: AdminUser) => {
+    if (!window.confirm(`¿Liberar el HWID de ${user.email}?\nPodrá activar la licencia en otro equipo.`)) return;
+    setWorking(`h${user.id}`);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/reset-hwid`, {
+        method: "POST",
+        headers: authHeaders(),
+      });
+      if (!res.ok) {
+        setError("no se pudo liberar el HWID");
+        return;
+      }
+      await load(key, token, "users", filter);
+    } catch {
+      setError("no se pudo liberar el HWID");
+    } finally {
+      setWorking(null);
+    }
+  };
+
   const deleteOrder = async (order: AdminOrder) => {
     if (!window.confirm(`¿Eliminar el pedido ${order.code ?? order.id} de ${order.email}?\nSe revoca la licencia de esa cuenta.`)) return;
     setWorking(`o${order.id}`);
@@ -393,9 +434,24 @@ export default function AdminPage() {
                       </div>
 
                       {ticket.status === "open" && (
-                        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-foam/35">
-                          se aprueba desde el bot de Discord
-                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-foam/35">
+                            se aprueba desde el bot de Discord
+                          </p>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={working === `r${ticket.id}`}
+                            onClick={() => void resendTicket(ticket)}
+                          >
+                            {working === `r${ticket.id}` ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <RefreshCw className="size-3.5" />
+                            )}
+                            Reenviar a Discord
+                          </Button>
+                        </div>
                       )}
                     </article>
                   ))}
@@ -480,19 +536,34 @@ export default function AdminPage() {
                             {user.lastHwid ? ` · hwid ${user.lastHwid}` : ""}
                           </p>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={working === `u${user.id}`}
-                          onClick={() => void deleteUser(user)}
-                        >
-                          {working === `u${user.id}` ? (
-                            <Loader2 className="size-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="size-3.5" />
-                          )}
-                          Eliminar cuenta
-                        </Button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={working === `h${user.id}`}
+                            onClick={() => void releaseHwid(user)}
+                          >
+                            {working === `h${user.id}` ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <RefreshCw className="size-3.5" />
+                            )}
+                            Liberar HWID
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={working === `u${user.id}`}
+                            onClick={() => void deleteUser(user)}
+                          >
+                            {working === `u${user.id}` ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="size-3.5" />
+                            )}
+                            Eliminar cuenta
+                          </Button>
+                        </div>
                       </article>
                     );
                   })}
