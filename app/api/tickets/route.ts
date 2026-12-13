@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { currentUser, fail } from "@/lib/api-helpers";
+import { planById } from "@/lib/plans";
+import { publicUrl } from "@/lib/site";
+import { sendTicketToDiscord } from "@/lib/discord";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,6 +52,23 @@ export async function POST(req: NextRequest) {
       receiptType: file.type,
     },
   });
+
+  const plan = planById(order.plan);
+  void sendTicketToDiscord({
+    ticketId: ticket.id,
+    subject: ticket.subject,
+    message,
+    email: user.email,
+    orderCode: order.code,
+    planName: plan?.name ?? order.plan,
+    days: order.days,
+    amount: order.amount,
+    currency: order.currency,
+    receipt: bytes,
+    receiptName: ticket.receiptName,
+    receiptType: ticket.receiptType,
+    publicUrl,
+  }).catch((error) => console.error("[discord] ticket", error));
 
   return NextResponse.json({
     ticket: {
