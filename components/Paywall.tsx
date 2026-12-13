@@ -102,13 +102,18 @@ export default function Paywall({
 
   const redeem = async () => {
     setRedeemError("");
-    if (!/^(YGS|531)\./.test(redeemKey.trim())) {
-      setRedeemError("la clave tiene que empezar con YGS.");
+    const clean = redeemKey.replace(/\s+/g, "");
+    if (/^YGS-ADMIN-/i.test(clean)) {
+      setRedeemError("esa es la llave de admin, no una licencia. Va en /admin, no acá.");
+      return;
+    }
+    if (!/^(YGS|531)\./.test(clean)) {
+      setRedeemError("formato de licencia: YGS.… con punto, no con guión.");
       return;
     }
     setRedeemBusy(true);
     try {
-      const result = await api.redeem(token, redeemKey.trim());
+      const result = await api.redeem(token, clean);
       onLicense(result.license);
       setRedeemOpen(false);
       setRedeemKey("");
