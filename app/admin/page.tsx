@@ -113,9 +113,11 @@ export default function AdminPage() {
       if (!currentKey && !currentToken) return;
       setBusy(true);
       setError("");
-      const headers: Record<string, string> = currentToken
-        ? { Authorization: `Bearer ${currentToken}` }
-        : { "x-admin-key": currentKey };
+      /* Mandamos las dos credenciales: si queda un token viejo en localStorage,
+         la llave igual entra y el panel no se queda en blanco. */
+      const headers: Record<string, string> = {};
+      if (currentToken) headers.Authorization = `Bearer ${currentToken}`;
+      if (currentKey) headers["x-admin-key"] = currentKey;
       try {
         const path =
           which === "tickets"
@@ -126,6 +128,10 @@ export default function AdminPage() {
         const res = await fetch(path, { headers, cache: "no-store" });
         const body = await res.json().catch(() => null);
         if (!res.ok) {
+          if (res.status === 401 && currentToken) {
+            window.localStorage.removeItem("s531.token");
+            setToken(null);
+          }
           setError((body as { error?: string } | null)?.error ?? `error ${res.status}`);
           return;
         }
@@ -147,6 +153,17 @@ export default function AdminPage() {
     if (tab === "orders") void load(key, token, "orders", filter);
     if (tab === "users") void load(key, token, "users", filter);
   }, [key, token, authReady, tab, filter, load]);
+
+  const applyKey = () => {
+    const clean = input.trim();
+    setKey(clean);
+    if (clean) window.localStorage.setItem("ygs.admin.key", clean);
+    else window.localStorage.removeItem("ygs.admin.key");
+    const url = new URL(window.location.href);
+    if (clean) url.searchParams.set("key", clean);
+    else url.searchParams.delete("key");
+    window.history.replaceState(null, "", url.toString());
+  };
 
   const actTicket = async (ticket: AdminTicket, action: "approve" | "reject") => {
     setWorking(`t${ticket.id}`);
@@ -271,20 +288,15 @@ export default function AdminPage() {
                       spellCheck={false}
                       value={input}
                       onChange={(event) => setInput(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          applyKey();
+                        }
+                      }}
                       placeholder="YGS-ADMIN-…"
                     />
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        const clean = input.trim();
-                        setKey(clean);
-                        window.localStorage.setItem("ygs.admin.key", clean);
-                        const url = new URL(window.location.href);
-                        if (clean) url.searchParams.set("key", clean);
-                        else url.searchParams.delete("key");
-                        window.history.replaceState(null, "", url.toString());
-                      }}
-                    >
+                    <Button size="sm" onClick={applyKey}>
                       <LockKeyhole className="size-3.5" />
                       Entrar
                     </Button>
