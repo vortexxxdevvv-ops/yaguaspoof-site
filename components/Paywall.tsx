@@ -81,7 +81,7 @@ export default function Paywall({
         phase: "ready",
         plan,
         license: result.license,
-        note: "Prueba de 3 días emitida. La clave quedó guardada en tu cuenta y salió a tu Gmail.",
+        note: "Prueba de 5 horas emitida. La clave quedó guardada en tu cuenta y salió a tu Gmail.",
       });
     } catch (err) {
       setModal({
@@ -250,11 +250,11 @@ export default function Paywall({
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint/70">Licencia</p>
             <h3 className="mt-2 text-[21px] font-semibold text-foam">
               {modal.plan.name}
-              {modal.plan.monthly === 0 ? " · 3 días" : ""}
+              {modal.plan.monthly === 0 ? " · 5 horas" : ""}
             </h3>
             <p className="mt-1 text-[12px] text-[var(--dim)]">
               {modal.phase === "ready"
-                ? `${modal.license.planName} · ${modal.license.days} días de acceso`
+                ? `${modal.license.planName}${modal.license.days > 1 ? ` · ${modal.license.days} días de acceso` : ""}`
                 : modal.plan.monthly === 0
                   ? "Prueba gratuita, una vez por cuenta"
                   : `${plansData.currency}${modalAmount(modal.plan, billing).toFixed(2)} · ${modalDays(billing)} días de acceso`}

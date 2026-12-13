@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { currentUser, fail } from "@/lib/api-helpers";
 import { issueLicense, licenseJson } from "@/lib/license";
+import { planById } from "@/lib/plans";
 import { sendLicenseEmail } from "@/lib/mail";
 
 export const runtime = "nodejs";
@@ -20,14 +21,22 @@ export async function POST(req: NextRequest) {
     data: {
       userId: user.id,
       plan: "free",
-      days: 3,
+      days: 1,
       amount: 0,
       currency: "usd",
       status: "trial",
     },
   });
 
-  const row = await issueLicense(user.id, { id: "free", name: "Prueba 3 días" }, 3);
+  const freePlan = planById("free");
+  const hours = freePlan?.trialHours ?? 5;
+  const row = await issueLicense(
+    user.id,
+    { id: "free", name: `Prueba ${hours} horas` },
+    1,
+    null,
+    hours * 3600,
+  );
   let delivered = false;
   try {
     delivered = (await sendLicenseEmail(user.email, row)).delivered;

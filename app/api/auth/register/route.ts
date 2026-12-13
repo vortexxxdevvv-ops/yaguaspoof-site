@@ -10,6 +10,13 @@ export const dynamic = "force-dynamic";
 type Body = { email?: string; password?: string };
 
 export async function POST(req: NextRequest) {
+  /* El panel del exe no crea cuentas: la cuenta se crea en la web. Esto cubre
+     también a los binarios viejos, que todavía muestran el formulario. */
+  const origin = req.headers.get("origin") ?? "";
+  if (origin === "https://app.yaguaspoof.local") {
+    return fail("la cuenta se crea en yagua.store, no desde el spoofer", 403, "register_web_only");
+  }
+
   const body = await readJson<Body>(req);
   const email = String(body?.email ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");

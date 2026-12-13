@@ -18,6 +18,12 @@ import { formatDate, maskKey } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 
+function spanLabel(license: AccountLicense) {
+  const ms = license.expiresAt * 1000 - Date.now();
+  if (ms <= 0) return "vencida";
+  const hours = Math.ceil(ms / 3600000);
+  return hours <= 24 ? `${hours} h` : `${Math.ceil(hours / 24)} días`;
+}
 function daysLeft(license: AccountLicense) {
   return Math.max(0, Math.ceil((license.expiresAt * 1000 - Date.now()) / 86400000));
 }
@@ -193,7 +199,7 @@ export default function WebAccount({
                     </div>
                     <p className="mt-1 text-[11.5px] text-[var(--dim)]">
                       {license.plan} · vence el {formatDate(license.expiresAt)}
-                      {active ? ` · ${left} días` : ""}
+                      {active ? ` · ${spanLabel(license)}` : ""}
                     </p>
                   </div>
                   <div className="rounded-lg border border-[var(--line-soft)] bg-[rgba(2,16,20,.55)] px-3 py-2">

@@ -38,12 +38,13 @@ export async function issueLicense(
   plan: Pick<Plan, "id" | "name">,
   days: number,
   hwid?: string | null,
+  seconds?: number,
 ) {
   const now = Math.floor(Date.now() / 1000);
   const latest = await latestLicense(userId);
   const latestExpiry = latest ? Math.floor(latest.expiresAt.getTime() / 1000) : 0;
   const base = latestExpiry > now ? latestExpiry : now;
-  const expiresAt = base + days * 86400;
+  const expiresAt = base + (seconds ?? days * 86400);
   const key = licenseKey(expiresAt, plan.id);
   return prisma.license.create({
     data: {

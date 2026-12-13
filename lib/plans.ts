@@ -6,6 +6,7 @@ export type Plan = {
   monthly: number;
   yearly: number;
   trialDays?: number;
+  trialHours?: number;
   features: string[];
   popular?: boolean;
 };
@@ -16,9 +17,10 @@ export const PLANS: Plan[] = [
     name: "Free",
     monthly: 0,
     yearly: 0,
-    trialDays: 3,
+    trialDays: 1,
+    trialHours: 5,
     features: [
-      "Prueba de 3 días",
+      "Prueba de 5 horas",
       "Las 6 superficies base",
       "Activación por asiento",
       "Reversión automática al cerrar",

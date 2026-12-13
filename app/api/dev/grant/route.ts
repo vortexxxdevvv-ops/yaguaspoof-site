@@ -20,7 +20,8 @@ export async function POST(req: NextRequest) {
   const billing = body?.billing === "yearly" ? "yearly" : "monthly";
   if (!plan) return fail("plan inválido");
 
-  const days = plan.monthly === 0 ? (plan.trialDays ?? 3) : daysFor(billing);
+  const isTrial = plan.monthly === 0;
+  const days = isTrial ? (plan.trialDays ?? 1) : daysFor(billing);
   await prisma.order.create({
     data: {
       userId: user.id,
@@ -32,7 +33,13 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  const row = await issueLicense(user.id, { id: plan.id, name: plan.name }, days);
+  const row = await issueLicense(
+    user.id,
+    { id: plan.id, name: plan.name },
+    days,
+    null,
+    isTrial ? (plan.trialHours ?? 5) * 3600 : undefined,
+  );
   let delivered = false;
   try {
     delivered = (await sendLicenseEmail(user.email, row)).delivered;

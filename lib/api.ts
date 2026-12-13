@@ -6,6 +6,7 @@ export type Plan = {
   monthly: number;
   yearly: number;
   trialDays?: number;
+  trialHours?: number;
   features: string[];
   popular?: boolean;
 };
