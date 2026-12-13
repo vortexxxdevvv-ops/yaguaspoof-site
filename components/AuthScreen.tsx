@@ -19,15 +19,19 @@ const bullets = [
 
 export default function AuthScreen({ onAuthenticated, initialMode = "login", onBack }: Props) {
   const [mode, setMode] = useState<"login" | "register">(initialMode);
-  const [email, setEmail] = useState("");
+  const [local, setLocal] = useState("");
+  const [domain, setDomain] = useState("gmail.com");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  /* El sufijo se muestra fijo: el usuario escribe solo la parte de adelante. */
+  const email = local.trim() ? `${local.trim()}@${domain}` : "";
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    if (!email.includes("@")) {
+    if (!local.trim() || !email.includes("@") || !email.split("@")[1]?.includes(".")) {
       setError("ingresá un Gmail válido");
       return;
     }
@@ -132,19 +136,43 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
 
           <form onSubmit={submit} className="mt-7 grid gap-4">
             <label className="grid gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">Gmail</span>
-              <span className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-foam/30" />
-                <input
-                  className="field pl-10"
-                  type="email"
-                  autoComplete="email"
-                  spellCheck={false}
-                  placeholder="tu.cuenta@gmail.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">Gmail</span>
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-foam/25">
+                  escribí solo tu usuario
+                </span>
               </span>
+              <span className="field-group">
+                <Mail className="pointer-events-none size-4 flex-none text-foam/30" />
+                <input
+                  type="text"
+                  autoComplete="username"
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  placeholder="tu.cuenta"
+                  value={local}
+                  onChange={(event) => {
+                    const raw = event.target.value;
+                    if (raw.includes("@")) {
+                      const [head, tail] = raw.split("@");
+                      setLocal(head);
+                      if (tail.trim()) setDomain(tail.trim().toLowerCase());
+                      return;
+                    }
+                    setLocal(raw);
+                  }}
+                />
+                <span className="flex-none font-mono text-[11.5px] text-foam/40">@{domain}</span>
+              </span>
+              {domain !== "gmail.com" && (
+                <button
+                  type="button"
+                  onClick={() => setDomain("gmail.com")}
+                  className="w-fit font-mono text-[10px] text-mint/70 transition hover:text-mint"
+                >
+                  volver a @gmail.com
+                </button>
+              )}
             </label>
 
             <label className="grid gap-2">
