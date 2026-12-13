@@ -1,10 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "YaguaSpoof",
   description:
     "Rotación de identidad de hardware. Cuenta, licencias y planes de YaguaSpoof.",
+  applicationName: "YaguaSpoof",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#041a20",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
