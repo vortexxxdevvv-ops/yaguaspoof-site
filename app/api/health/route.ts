@@ -25,6 +25,12 @@ export async function GET() {
     admin: Boolean(process.env.ADMIN_KEY),
     bankReady: Boolean(bank.cbu || bank.alias),
     mail: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+    discord:
+      Boolean(process.env.DISCORD_BOT_TOKEN) && Boolean(process.env.DISCORD_ADMIN_CHANNEL_ID)
+        ? "bot"
+        : process.env.DISCORD_WEBHOOK_URL
+          ? "webhook"
+          : false,
     devGrant: process.env.DEV_GRANT === "1",
   });
 }

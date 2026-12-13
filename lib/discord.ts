@@ -121,6 +121,7 @@ export async function sendTicketToDiscord(notice: TicketNotice) {
       const res = await fetch(`https://discord.com/api/v10/channels/${bot.channel}/messages`, {
         method: "POST",
         headers: { Authorization: `Bot ${bot.token}` },
+        signal: AbortSignal.timeout(8000),
         body: form,
       });
       if (!res.ok) console.error("[discord] bot message", res.status, await res.text().catch(() => ""));
@@ -141,7 +142,7 @@ export async function sendTicketToDiscord(notice: TicketNotice) {
   }
   form.set("payload_json", JSON.stringify({ username: "YaguaSpoof", embeds: [embed] }));
   try {
-    const res = await fetch(webhook, { method: "POST", body: form });
+    const res = await fetch(webhook, { method: "POST", body: form, signal: AbortSignal.timeout(8000) });
     return { sent: res.ok, status: res.status, mode: "webhook" };
   } catch (error) {
     console.error("[discord] webhook", error);

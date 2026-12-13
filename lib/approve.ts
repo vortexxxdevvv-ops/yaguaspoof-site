@@ -25,7 +25,7 @@ export async function approveTicket(ticketId: number, note: string | null, actor
     ticket.userId,
     { id: plan.id, name: plan.name },
     ticket.order.days,
-    ticket.order.hwid,
+    ticket.order.hwid ?? ticket.user.lastHwid ?? null,
   );
 
   await prisma.$transaction([

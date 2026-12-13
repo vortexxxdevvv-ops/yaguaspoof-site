@@ -54,23 +54,29 @@ export async function POST(req: NextRequest) {
   });
 
   const plan = planById(order.plan);
-  void sendTicketToDiscord({
-    ticketId: ticket.id,
-    subject: ticket.subject,
-    message,
-    email: user.email,
-    userId: user.id,
-    hwid: order.hwid ?? user.lastHwid ?? null,
-    orderCode: order.code,
-    planName: plan?.name ?? order.plan,
-    days: order.days,
-    amount: order.amount,
-    currency: order.currency,
-    receipt: bytes,
-    receiptName: ticket.receiptName,
-    receiptType: ticket.receiptType,
-    publicUrl,
-  }).catch((error) => console.error("[discord] ticket", error));
+  try {
+    /* Se espera la publicación: en serverless el trabajo que queda suelto
+       después de responder se corta antes de llegar a Discord. */
+    await sendTicketToDiscord({
+      ticketId: ticket.id,
+      subject: ticket.subject,
+      message,
+      email: user.email,
+      userId: user.id,
+      hwid: order.hwid ?? user.lastHwid ?? null,
+      orderCode: order.code,
+      planName: plan?.name ?? order.plan,
+      days: order.days,
+      amount: order.amount,
+      currency: order.currency,
+      receipt: bytes,
+      receiptName: ticket.receiptName,
+      receiptType: ticket.receiptType,
+      publicUrl,
+    });
+  } catch (error) {
+    console.error("[discord] ticket", error);
+  }
 
   return NextResponse.json({
     ticket: {

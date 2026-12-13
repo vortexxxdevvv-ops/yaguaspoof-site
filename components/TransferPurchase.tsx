@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Copy, Landmark, Loader2, LogOut, Upload } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, Landmark, Loader2, LogOut, Upload } from "lucide-react";
 import type { Account, BankInfo, OrderInfo } from "@/lib/api";
 import { api, ApiError } from "@/lib/api";
 import { Logo } from "./Logo";
@@ -168,7 +168,27 @@ export default function TransferPurchase({
         )}
 
         {order && !ticket && (
-          <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_1fr]">
+          <>
+            <div className="glass mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <p className="text-[12.5px] font-medium text-foam">Bajá el spoofer y activá con esta cuenta.</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--dim)]">
+                  Abrí <b className="text-foam">YaguaSpoof.exe</b>, iniciá sesión con{" "}
+                  <b className="text-foam">{account.user.email}</b> y activá. La clave queda atada al
+                  HWID de ese equipo y no arranca en ningún otro.
+                </p>
+              </div>
+              <a
+                href="/YaguaSpoof.exe"
+                download
+                className="inline-flex items-center gap-2 rounded-xl border border-mint/30 bg-mint/[0.08] px-3.5 py-2.5 text-[11.5px] font-medium text-mint transition hover:border-mint/50 hover:bg-mint/[0.14]"
+              >
+                <Download className="size-3.5" />
+                Descargar YaguaSpoof.exe
+              </a>
+            </div>
+
+            <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1fr]">
             <section className="glass p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -248,6 +268,7 @@ export default function TransferPurchase({
               </div>
             </section>
           </div>
+          </>
         )}
 
         {ticket && (

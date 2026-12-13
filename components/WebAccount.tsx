@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   CreditCard,
+  Download,
   FileUp,
   KeyRound,
   Landmark,
@@ -315,10 +316,19 @@ export default function WebAccount({
       <section className="mx-auto mt-10 w-full max-w-[1120px] px-5">
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#74acdf]/20 bg-[#74acdf]/[0.05] px-4 py-3.5">
           <KeyRound className="size-4 text-[#a9d4f5]" />
-          <p className="text-[12px] leading-relaxed text-[var(--dim)]">
+          <p className="min-w-[240px] flex-1 text-[12px] leading-relaxed text-[var(--dim)]">
             Para usar el spoofer, abrí <b className="text-foam">YaguaSpoof.exe</b> e iniciá sesión con{" "}
-            <b className="text-foam">{account.user.email}</b>. La clave aparece sola en la cuenta.
+            <b className="text-foam">{account.user.email}</b>. La clave aparece sola en la cuenta y queda
+            atada al HWID de ese equipo.
           </p>
+          <a
+            href="/YaguaSpoof.exe"
+            download
+            className="inline-flex items-center gap-2 rounded-lg border border-[#74acdf]/35 bg-[#74acdf]/[0.1] px-3 py-2 text-[11px] font-medium text-[#c6e2f7] transition hover:border-[#74acdf]/60 hover:bg-[#74acdf]/[0.18]"
+          >
+            <Download className="size-3.5" />
+            Descargar spoofer
+          </a>
         </div>
       </section>
     </div>

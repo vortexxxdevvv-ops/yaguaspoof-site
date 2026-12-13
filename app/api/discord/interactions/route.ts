@@ -1,4 +1,4 @@
-import { verify } from "node:crypto";
+import { createPublicKey, verify } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { approveTicket, rejectTicket } from "@/lib/approve";
 
@@ -36,10 +36,11 @@ function signatureOk(body: string, signature: string | null, timestamp: string |
       Buffer.from("302a300506032b6570032100", "hex"),
       Buffer.from(hex, "hex"),
     ]);
+    const key = createPublicKey({ key: spki, format: "der", type: "spki" });
     return verify(
       null,
       Buffer.concat([Buffer.from(timestamp, "utf8"), Buffer.from(body, "utf8")]),
-      spki,
+      key,
       Buffer.from(signature, "hex"),
     );
   } catch {
