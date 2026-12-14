@@ -56,7 +56,7 @@ export default function Paywall({
   const [redeemKey, setRedeemKey] = useState("");
   const [redeemError, setRedeemError] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
-  const [billing, setBilling] = useState<VitraBilling>(autoBilling === "yearly" ? "yearly" : "monthly");
+  const [billing, setBilling] = useState<VitraBilling>(autoBilling === "weekly" ? "weekly" : "monthly");
   const autoRan = useRef(false);
 
   const vitraPlans = useMemo<VitraPlan[]>(
@@ -65,7 +65,7 @@ export default function Paywall({
         id: plan.id,
         name: plan.name,
         monthly: plan.monthly,
-        yearly: plan.yearly,
+        weekly: plan.weekly,
         features: plan.features,
         popular: plan.popular,
       })),
@@ -146,8 +146,8 @@ export default function Paywall({
   }, [autoRedeem]);
 
   const modalAmount = (plan: VitraPlan, chosen: Billing) =>
-    chosen === "yearly" ? plan.yearly * 12 : plan.monthly;
-  const modalDays = (chosen: Billing) => (chosen === "yearly" ? 365 : 30);
+    chosen === "weekly" ? plan.weekly * 12 : plan.monthly;
+  const modalDays = (chosen: Billing) => (chosen === "weekly" ? 7 : 30);
 
   return (
     <div className="relative z-2 min-h-full pb-16">
@@ -207,7 +207,7 @@ export default function Paywall({
           currency={plansData.currency}
           ctaLabel="Elegir plan"
           defaultSelected={plansData.plans.find((plan) => plan.popular)?.id}
-          defaultYearly={billing === "yearly"}
+          defaultWeekly={billing === "weekly"}
           tilt={11}
           water={false}
           showBilling
@@ -319,7 +319,7 @@ export default function Paywall({
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-mint/70">Canje</p>
             <h3 className="mt-2 text-[21px] font-semibold text-foam">Pegá tu clave.</h3>
             <p className="mt-1 text-[12px] leading-relaxed text-[var(--dim)]">
-              Sirve cualquier clave de YaguaSpoof: Free, Standard o Pro, mensual o anual. No hace falta
+              Sirve cualquier clave de YaguaSpoof: Free, Standard o Pro, semanal o mensual. No hace falta
               elegir un plan. La clave queda atada a esta cuenta.
             </p>
             <input

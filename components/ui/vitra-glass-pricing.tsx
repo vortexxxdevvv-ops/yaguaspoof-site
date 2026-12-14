@@ -2,7 +2,7 @@
  * Vitra — Glass Pricing Section, a free piece by Code and Chill.
  * More components: https://codeandchill.store/components?utm_source=21st
  *
- * 531 adaptation: plan periods (day / month / year) replace the monthly/yearly
+ * 531 adaptation: plan periods (day / month / year) replace the monthly/weekly
  * toggle. The visual system is untouched; the billing row is optional.
  */
 import {
@@ -29,8 +29,8 @@ export type VitraPlan = {
   name: string;
   /** Price per month, billed monthly. 0 = free. */
   monthly: number;
-  /** Price per month, billed yearly. 0 = free. */
-  yearly: number;
+  /** Price per month, billed weekly. 0 = free. */
+  weekly: number;
   features: string[];
   /** Plan length shown under the price. */
   days?: number;
@@ -39,13 +39,13 @@ export type VitraPlan = {
   popular?: boolean;
 };
 
-export type VitraBilling = "monthly" | "yearly";
+export type VitraBilling = "monthly" | "weekly";
 
 export type VitraPricingProps = {
   plans?: VitraPlan[];
   /** Backdrop photo the glass bends. */
   image?: string;
-  defaultYearly?: boolean;
+  defaultWeekly?: boolean;
   defaultSelected?: string;
   currency?: string;
   ctaLabel?: string;
@@ -65,7 +65,7 @@ export const DEFAULT_PLANS: VitraPlan[] = [
     id: "free",
     name: "Free Plan",
     monthly: 0,
-    yearly: 0,
+    weekly: 0,
     features: [
       "Send up to 2 transfers per month",
       "Basic transaction history",
@@ -78,7 +78,7 @@ export const DEFAULT_PLANS: VitraPlan[] = [
     id: "standard",
     name: "Standard Plan",
     monthly: 9.99,
-    yearly: 7.99,
+    weekly: 7.99,
     popular: true,
     features: [
       "Unlimited transfers",
@@ -92,7 +92,7 @@ export const DEFAULT_PLANS: VitraPlan[] = [
     id: "pro",
     name: "Pro Plan",
     monthly: 19.99,
-    yearly: 15.99,
+    weekly: 15.99,
     features: [
       "Unlimited transfers with priority processing",
       "Comprehensive transaction analytics",
@@ -289,7 +289,7 @@ function CtaButton({
 function PlanCard({
   plan,
   index,
-  yearly,
+  weekly,
   live,
   ready,
   selected,
@@ -303,7 +303,7 @@ function PlanCard({
 }: {
   plan: VitraPlan;
   index: number;
-  yearly: boolean;
+  weekly: boolean;
   live: boolean;
   ready: boolean;
   selected: boolean;
@@ -348,10 +348,10 @@ function PlanCard({
         : `${plan.days} días de acceso`
       : plan.monthly === 0
         ? "Prueba gratis"
-        : yearly
-          ? `${money(plan.yearly * 12)} al año`
+        : weekly
+          ? `${money(plan.weekly)} a la semana`
           : "Facturación mensual";
-  const spoken = plan.monthly === 0 ? "Gratis" : `${money(yearly ? plan.yearly : plan.monthly)} per month`;
+  const spoken = plan.monthly === 0 ? "Gratis" : `${money(weekly ? plan.weekly : plan.monthly)} per month`;
   const d = (s: number) => ({ "--vt-d": `${s}s` }) as CSSProperties;
 
   return (
@@ -390,7 +390,7 @@ function PlanCard({
           <header className="vt-head">
             <h3 className="vt-amount">
               <Odometer
-                value={yearly ? plan.yearly : plan.monthly}
+                value={weekly ? plan.weekly : plan.monthly}
                 live={live}
                 currency={currency}
                 period={plan.period ?? "/m"}
@@ -438,12 +438,12 @@ function PlanCard({
 /**
  * Vitra: three water-glass plans over a photo. The panes tilt toward the
  * cursor with a glare, an iridescent rim circles each edge, prices roll like
- * an odometer and a monthly / yearly switch sends a light sweep across them.
+ * an odometer and a monthly / weekly switch sends a light sweep across them.
  */
 export default function VitraPricing({
   plans = DEFAULT_PLANS,
   image = IMAGES.backdrop,
-  defaultYearly = false,
+  defaultWeekly = false,
   defaultSelected,
   currency = "$",
   ctaLabel = "Get Started",
@@ -457,7 +457,7 @@ export default function VitraPricing({
   const reduce = useReducedMotion() ?? false;
   const fine = useFinePointer();
   const grid = useRef<HTMLDivElement>(null);
-  const [yearly, setYearly] = useState(defaultYearly);
+  const [weekly, setWeekly] = useState(defaultWeekly);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
   const [sweep, setSweep] = useState(0);
@@ -467,10 +467,10 @@ export default function VitraPricing({
   );
   const filterId = `vt-water-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
-  // Biggest yearly saving across the paid plans, e.g. 20.
+  // Biggest weekly saving across the paid plans, e.g. 20.
   const save = Math.max(
     0,
-    ...plans.filter((p) => p.monthly > 0).map((p) => Math.round((1 - p.yearly / p.monthly) * 100)),
+    ...plans.filter((p) => p.monthly > 0).map((p) => Math.round((1 - p.weekly / p.monthly) * 100)),
   );
 
   // The intro lands, then prices roll and tilt wakes up.
@@ -510,11 +510,11 @@ export default function VitraPricing({
   };
 
   const toggle = () => {
-    const next = !yearly;
-    setYearly(next);
+    const next = !weekly;
+    setWeekly(next);
     setSweep((s) => s + 1);
-    setMsg(next ? `Facturación anual. Ahorrás ${save} por ciento.` : "Facturación mensual.");
-    onBillingChange?.(next ? "yearly" : "monthly");
+    setMsg(next ? `Facturación semanal. Ahorrás ${save} por ciento.` : "Facturación mensual.");
+    onBillingChange?.(next ? "weekly" : "monthly");
   };
 
   const choose = useCallback(
@@ -523,9 +523,9 @@ export default function VitraPricing({
       const plan = plans.find((p) => p.id === id);
       if (!plan) return;
       setMsg(`${plan.name} selected.`);
-      onSelect?.(plan, yearly ? "yearly" : "monthly");
+      onSelect?.(plan, weekly ? "weekly" : "monthly");
     },
-    [plans, onSelect, yearly],
+    [plans, onSelect, weekly],
   );
 
   return (
@@ -560,7 +560,7 @@ export default function VitraPricing({
             key={p.id}
             plan={p}
             index={i}
-            yearly={yearly}
+            weekly={weekly}
             live={live}
             ready={ready}
             selected={selected === p.id}
@@ -577,7 +577,7 @@ export default function VitraPricing({
 
       {showBilling && (
         <div className="vt-billing-row vt-in-up" style={{ "--vt-d": "1.45s" } as CSSProperties}>
-          <button type="button" role="switch" aria-checked={yearly} className={`vt-billing${yearly ? " is-on" : ""}`} onClick={toggle}>
+          <button type="button" role="switch" aria-checked={weekly} className={`vt-billing${weekly ? " is-on" : ""}`} onClick={toggle}>
             <span className="vt-switch" aria-hidden="true">
               <span className="vt-switch-on" />
               <span className="vt-knob">
@@ -586,9 +586,9 @@ export default function VitraPricing({
                 </i>
               </span>
             </span>
-            <span>Facturación anual</span>
+            <span>Facturación semanal</span>
             {save > 0 && (
-              <span className="vt-save" aria-hidden={!yearly}>
+              <span className="vt-save" aria-hidden={!weekly}>
                 Ahorrás {save}%
               </span>
             )}

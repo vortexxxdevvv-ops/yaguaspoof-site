@@ -53,7 +53,7 @@ export default function Landing({
         id: plan.id,
         name: plan.name,
         monthly: plan.monthly,
-        yearly: plan.yearly,
+        weekly: plan.weekly,
         features: plan.features,
         popular: plan.popular,
       })),
@@ -169,7 +169,7 @@ export default function Landing({
           Elegí cuánto dura tu acceso.
         </h2>
         <p className="mx-auto mt-4 max-w-[58ch] text-[13px] leading-relaxed text-[var(--dim)]">
-          Facturación mensual o anual. La clave se emite al confirmar el pago, llega a tu Gmail y queda
+          Facturación semanal o mensual. La clave se emite al confirmar el pago, llega a tu Gmail y queda
           guardada en tu cuenta.
         </p>
         <div className="mx-auto mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-end gap-3 px-5">

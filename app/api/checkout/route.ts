@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
   const body = await readJson<Body>(req);
   const plan = planById(String(body?.planId ?? ""));
-  const billing = body?.billing === "yearly" ? "yearly" : "monthly";
+  const billing = body?.billing === "weekly" ? "weekly" : "monthly";
   if (!plan) return fail("plan inválido");
   if (plan.monthly === 0) return fail("el plan Free se reclama desde /api/trial", 400, "use_trial");
 

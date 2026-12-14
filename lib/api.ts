@@ -1,10 +1,10 @@
-export type Billing = "monthly" | "yearly";
+export type Billing = "monthly" | "weekly";
 
 export type Plan = {
   id: string;
   name: string;
   monthly: number;
-  yearly: number;
+  weekly: number;
   trialDays?: number;
   trialHours?: number;
   features: string[];

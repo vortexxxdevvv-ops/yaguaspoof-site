@@ -34,7 +34,7 @@ export default function TransferPurchase({
   account: Account;
   planId?: string;
   planLabel?: string;
-  billing: "monthly" | "yearly";
+  billing: "monthly" | "weekly";
   existingOrder?: OrderInfo;
   onDone: () => void;
   onBack: () => void;
