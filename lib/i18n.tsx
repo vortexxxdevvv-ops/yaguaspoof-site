@@ -43,6 +43,14 @@ const DICT = {
     submitLogin: "Entrar",
     submitRegister: "Crear cuenta",
     verifying: "Verificando…",
+    trBack: "Volver a mi cuenta",
+    trTitle: "Transferí y subí el comprobante.",
+    trIntro:
+      "El pedido queda reservado con el monto y el código. Abrí el ticket, adjuntá el comprobante y un admin lo revisa. La clave se emite al aprobar el pago y llega al Gmail de la cuenta.",
+    trOrder: "Pedido",
+    trBank: "Datos bancarios",
+    trSend: "Enviar ticket",
+    trSending: "Enviando…",
   },
   en: {
     heroTitleA: "Your machine,",
@@ -82,6 +90,14 @@ const DICT = {
     submitLogin: "Sign in",
     submitRegister: "Create account",
     verifying: "Verifying…",
+    trBack: "Back to my account",
+    trTitle: "Transfer and upload the receipt.",
+    trIntro:
+      "The order is reserved with its amount and code. Open the ticket, attach the receipt and an admin reviews it. The key is issued once the payment clears and lands in the account's Gmail.",
+    trOrder: "Order",
+    trBank: "Bank details",
+    trSend: "Send ticket",
+    trSending: "Sending…",
   },
 } as const;
 

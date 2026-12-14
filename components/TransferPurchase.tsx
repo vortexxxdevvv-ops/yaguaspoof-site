@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Copy, Download, Landmark, Loader2, LogOut, Upload } f
 import type { Account, BankInfo, OrderInfo } from "@/lib/api";
 import { api, ApiError } from "@/lib/api";
 import { Logo } from "./Logo";
+import { useLang } from "@/lib/i18n";
 import { Button } from "./ui/button";
 
 function money(order: OrderInfo) {
@@ -40,6 +41,7 @@ export default function TransferPurchase({
   onBack: () => void;
   onLogout: () => void;
 }) {
+  const { t } = useLang();
   const [order, setOrder] = useState<OrderInfo | null>(existingOrder ?? null);
   const [bank, setBank] = useState<BankInfo | null>(null);
   const [label, setLabel] = useState(planLabel ?? existingOrder?.plan ?? "");
@@ -140,18 +142,17 @@ export default function TransferPurchase({
           onClick={onBack}
           className="flex items-center gap-1.5 text-[11.5px] text-[var(--dim)] transition hover:text-foam"
         >
-          <ArrowLeft className="size-3.5" /> Volver a mi cuenta
+          <ArrowLeft className="size-3.5" /> {t("trBack")}
         </button>
 
         <div className="mt-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-mint/70">
           <Landmark className="size-3.5" /> pago por transferencia
         </div>
         <h1 className="mt-3 max-w-[20ch] text-[clamp(28px,4vw,44px)] font-semibold leading-[1.04] tracking-[-0.03em] text-foam">
-          Transferí y subí el comprobante.
+          {t("trTitle")}
         </h1>
         <p className="mt-3 max-w-[64ch] text-[13px] leading-relaxed text-[var(--dim)]">
-          El pedido queda reservado con el monto y el código. Abrí el ticket, adjuntá el comprobante y un
-          admin lo revisa. La clave se emite al aprobar el pago y llega al Gmail de la cuenta.
+          {t("trIntro")}
         </p>
 
         {loading && (
@@ -208,7 +209,7 @@ export default function TransferPurchase({
               </div>
 
               <div className="my-4 h-px bg-[var(--line-soft)]" />
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">Datos bancarios</p>
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">{t("trBank")}</p>
               {bank ? (
                 <div className="mt-3 grid gap-2.5">
                   <div className="kv"><span>cbu/cvu</span><b className="text-foam">{bank.cbu}</b></div>
