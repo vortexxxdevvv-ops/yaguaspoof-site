@@ -234,7 +234,7 @@ export default function TransferPurchase({
               <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--faint)]">Ticket + comprobante</p>
               <div className="mt-3 grid gap-3">
                 <label className="grid gap-1.5">
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--faint)]">Asunto</span>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--faint)]">{t("trSubject")}</span>
                   <input
                     className="field"
                     value={subject}
@@ -243,7 +243,7 @@ export default function TransferPurchase({
                   />
                 </label>
                 <label className="grid gap-1.5">
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--faint)]">Mensaje</span>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--faint)]">{t("trMessage")}</span>
                   <textarea
                     className="field min-h-[92px] resize-y py-3"
                     value={message}
@@ -253,7 +253,7 @@ export default function TransferPurchase({
                 </label>
                 <label className="grid gap-1.5">
                   <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--faint)]">
-                    Comprobante (PNG/JPG/WEBP/PDF, hasta 4 MB)
+                    {t("trReceipt")}
                   </span>
                   <input
                     type="file"
@@ -264,7 +264,7 @@ export default function TransferPurchase({
                 </label>
                 <Button disabled={busy} onClick={() => void submit()} className="w-full">
                   {busy ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
-                  {busy ? "Enviando…" : "Enviar ticket"}
+                  {busy ? t("trSending") : t("trSend")}
                 </Button>
               </div>
             </section>
@@ -277,7 +277,7 @@ export default function TransferPurchase({
             <div className="mx-auto grid size-11 place-items-center rounded-full border border-mint/30 bg-mint/[0.08] text-mint">
               <Check className="size-5" />
             </div>
-            <h2 className="mt-4 text-[20px] font-semibold text-foam">Comprobante recibido.</h2>
+            <h2 className="mt-4 text-[20px] font-semibold text-foam">{t("trReceived")}</h2>
             <p className="mx-auto mt-2 max-w-[52ch] text-[12px] leading-relaxed text-[var(--dim)]">
               Ticket <b className="text-foam">#{ticket.id}</b> en revisión. Cuando el admin apruebe la
               transferencia, la clave se emite y llega al Gmail de tu cuenta.

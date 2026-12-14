@@ -51,6 +51,11 @@ const DICT = {
     trBank: "Datos bancarios",
     trSend: "Enviar ticket",
     trSending: "Enviando…",
+    trSubject: "Asunto",
+    trMessage: "Mensaje",
+    trReceipt: "Comprobante (PNG/JPG/WEBP/PDF, hasta 4 MB)",
+    trReceived: "Comprobante recibido.",
+    trAccount: "Volver a mi cuenta",
   },
   en: {
     heroTitleA: "Your machine,",
@@ -98,6 +103,11 @@ const DICT = {
     trBank: "Bank details",
     trSend: "Send ticket",
     trSending: "Sending…",
+    trSubject: "Subject",
+    trMessage: "Message",
+    trReceipt: "Receipt (PNG/JPG/WEBP/PDF, up to 4 MB)",
+    trReceived: "Receipt received.",
+    trAccount: "Back to my account",
   },
 } as const;
 
