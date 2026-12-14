@@ -42,6 +42,7 @@ export default function TransferPurchase({
   onLogout: () => void;
 }) {
   const { t } = useLang();
+  const [period, setPeriod] = useState<"weekly" | "monthly">(billing);
   const [order, setOrder] = useState<OrderInfo | null>(existingOrder ?? null);
   const [bank, setBank] = useState<BankInfo | null>(null);
   const [label, setLabel] = useState(planLabel ?? existingOrder?.plan ?? "");
@@ -76,7 +77,7 @@ export default function TransferPurchase({
     }
 
     void api
-      .checkout(token, planId, billing, (window.localStorage.getItem("ygs.currency") as "USD" | "ARS") ?? "USD")
+      .checkout(token, planId, period, (window.localStorage.getItem("ygs.currency") as "USD" | "ARS") ?? "USD")
       .then((result) => {
         setOrder(result.order);
         setBank(result.bank);
@@ -88,7 +89,7 @@ export default function TransferPurchase({
         setError(err instanceof ApiError ? err.message : "no se pudo crear el pedido");
         setLoading(false);
       });
-  }, [billing, existingOrder, planId, token]);
+  }, [period, existingOrder, planId, token]);
 
   const submit = async () => {
     setError("");
@@ -168,6 +169,27 @@ export default function TransferPurchase({
           </div>
         )}
 
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--faint)]">período</span>
+          {(["weekly", "monthly"] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => {
+                if (p === period) return;
+                started.current = false;
+                setPeriod(p);
+              }}
+              className={`rounded-lg border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition ${
+                period === p
+                  ? "border-mint/40 bg-mint/[0.1] text-mint"
+                  : "border-[var(--line)] text-[var(--dim)] hover:text-foam"
+              }`}
+            >
+              {p === "weekly" ? "1 semana" : "1 mes"}
+            </button>
+          ))}
+        </div>
         {order && !ticket && (
           <>
             <div className="glass mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
