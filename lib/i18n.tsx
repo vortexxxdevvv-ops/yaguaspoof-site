@@ -56,6 +56,13 @@ const DICT = {
     trReceipt: "Comprobante (PNG/JPG/WEBP/PDF, hasta 4 MB)",
     trReceived: "Comprobante recibido.",
     trAccount: "Volver a mi cuenta",
+    accTitle: "Tus licencias, en un solo lugar.",
+    accIntro:
+      "Esta cuenta es la misma que abre YaguaSpoof.exe. El correo y la contraseña que usaste acá sirven para iniciar sesión en el spoofer; las claves que compres quedan vinculadas a este perfil.",
+    accBuy: "Comprar o renovar",
+    accActivate: "Activar clave",
+    accLogout: "Salir",
+    accRefresh: "Actualizar",
   },
   en: {
     heroTitleA: "Your machine,",
@@ -108,6 +115,13 @@ const DICT = {
     trReceipt: "Receipt (PNG/JPG/WEBP/PDF, up to 4 MB)",
     trReceived: "Receipt received.",
     trAccount: "Back to my account",
+    accTitle: "Your licenses, in one place.",
+    accIntro:
+      "This is the same account YaguaSpoof.exe opens with. The email and password you use here sign you into the spoofer; the keys you buy stay linked to this profile.",
+    accBuy: "Buy or renew",
+    accActivate: "Activate key",
+    accLogout: "Sign out",
+    accRefresh: "Refresh",
   },
 } as const;
 

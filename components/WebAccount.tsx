@@ -16,6 +16,7 @@ import {
 import type { Account, AccountLicense, OrderInfo } from "@/lib/api";
 import { formatDate, maskKey } from "@/lib/utils";
 import { Logo } from "./Logo";
+import { useLang } from "@/lib/i18n";
 import { Button } from "./ui/button";
 
 function spanLabel(license: AccountLicense) {
@@ -55,6 +56,7 @@ export default function WebAccount({
   onRefresh: () => void;
   onRedeem: () => void;
 }) {
+  const { t } = useLang();
   const [revealed, setRevealed] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const licenses = account.licenses?.length
@@ -97,11 +99,11 @@ export default function WebAccount({
           )}
           <Button variant="ghost" size="sm" onClick={onRefresh}>
             <RefreshCw className="size-3.5" />
-            Actualizar
+            {t("accRefresh")}
           </Button>
           <Button variant="ghost" size="sm" onClick={onLogout}>
             <LogOut className="size-3.5" />
-            Salir
+            {t("accLogout")}
           </Button>
         </div>
       </header>
@@ -112,7 +114,7 @@ export default function WebAccount({
           cuenta YaguaSpoof
         </div>
         <h1 className="mt-4 max-w-[20ch] text-[clamp(30px,4.4vw,50px)] font-semibold leading-[1.03] tracking-[-0.03em] text-foam">
-          Tus licencias, en un solo lugar.
+          {t("accTitle")}
         </h1>
         <p className="mt-4 max-w-[62ch] text-[13px] leading-relaxed text-[var(--dim)]">
           Esta cuenta es la misma que abre YaguaSpoof.exe. El correo y la contraseña que usaste acá
@@ -152,11 +154,11 @@ export default function WebAccount({
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" onClick={onRedeem}>
               <KeyRound className="size-3.5" />
-              Activar clave
+              {t("accActivate")}
             </Button>
             <Button size="sm" onClick={onRenew}>
               <CreditCard className="size-3.5" />
-              Comprar o renovar
+              {t("accBuy")}
             </Button>
           </div>
         </div>
