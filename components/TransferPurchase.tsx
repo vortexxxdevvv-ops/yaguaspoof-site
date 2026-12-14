@@ -42,7 +42,7 @@ export default function TransferPurchase({
   onLogout: () => void;
 }) {
   const { t } = useLang();
-  const [period, setPeriod] = useState<"weekly" | "monthly">(billing);
+  const [period, setPeriod] = useState<"weekly" | "monthly">("weekly");
   const [order, setOrder] = useState<OrderInfo | null>(existingOrder ?? null);
   const [bank, setBank] = useState<BankInfo | null>(null);
   const [label, setLabel] = useState(planLabel ?? existingOrder?.plan ?? "");
