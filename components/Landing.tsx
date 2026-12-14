@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Cpu, Fingerprint, History, KeyRound, LogIn, Mail, Recycle, ShieldCheck, UserPlus } from "lucide-react";
 import VitraPricing, { type VitraBilling, type VitraPlan } from "@/components/ui/vitra-glass-pricing";
@@ -47,17 +47,18 @@ export default function Landing({
   onRegister: () => void;
   onRedeem: () => void;
 }) {
+  const [ars, setArs] = useState(false);
   const vitraPlans = useMemo<VitraPlan[]>(
     () =>
       (plansData?.plans ?? []).map((plan) => ({
         id: plan.id,
         name: plan.name,
-        monthly: plan.monthly,
-        weekly: plan.weekly,
+        monthly: ars ? (plan.monthlyArs ?? plan.monthly) : plan.monthly,
+        weekly: ars ? (plan.weeklyArs ?? plan.weekly) : plan.weekly,
         features: plan.features,
         popular: plan.popular,
       })),
-    [plansData],
+    [plansData, ars],
   );
 
   return (
@@ -173,6 +174,22 @@ export default function Landing({
           guardada en tu cuenta.
         </p>
         <div className="mx-auto mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-end gap-3 px-5">
+          <div className="flex items-center gap-1 rounded-lg border border-[var(--line)] p-1 font-mono text-[10px] uppercase tracking-[0.12em]">
+            <button
+              type="button"
+              onClick={() => setArs(false)}
+              className={`rounded px-2 py-1 transition ${ars ? "text-[var(--dim)]" : "bg-mint/[0.12] text-mint"}`}
+            >
+              USD
+            </button>
+            <button
+              type="button"
+              onClick={() => setArs(true)}
+              className={`rounded px-2 py-1 transition ${ars ? "bg-mint/[0.12] text-mint" : "text-[var(--dim)]"}`}
+            >
+              ARS
+            </button>
+          </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-foam/30">
             ¿ya tenés una clave? sirve cualquiera de los tres planes
           </span>
@@ -191,7 +208,7 @@ export default function Landing({
         <div className="pricing-skin mt-2">
           <VitraPricing
             plans={vitraPlans}
-            currency={plansData.currency}
+            currency={ars ? "ARS " : plansData.currency}
             ctaLabel="Elegir plan"
             defaultSelected={plansData.plans.find((plan) => plan.popular)?.id}
             tilt={11}
