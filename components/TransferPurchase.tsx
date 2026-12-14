@@ -74,7 +74,7 @@ export default function TransferPurchase({
     }
 
     void api
-      .checkout(token, planId, billing)
+      .checkout(token, planId, billing, (window.localStorage.getItem("ygs.currency") as "USD" | "ARS") ?? "USD")
       .then((result) => {
         setOrder(result.order);
         setBank(result.bank);

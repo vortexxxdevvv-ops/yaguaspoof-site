@@ -134,13 +134,13 @@ export const api = {
   plans() {
     return request<PlansResponse>("/api/plans");
   },
-  checkout(token: string, planId: string, billing: Billing) {
+  checkout(token: string, planId: string, billing: Billing, currency?: "USD" | "ARS") {
     return request<{ url: string; order: OrderInfo; bank: BankInfo; plan: { id: string; name: string; days: number }; price: number }>(
       "/api/checkout",
       {
         method: "POST",
         headers: tokenHeader(token),
-        body: JSON.stringify({ planId, billing }),
+        body: JSON.stringify({ planId, billing, currency }),
       },
     );
   },

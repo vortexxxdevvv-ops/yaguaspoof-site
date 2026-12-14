@@ -177,14 +177,20 @@ export default function Landing({
           <div className="flex items-center gap-1 rounded-lg border border-[var(--line)] p-1 font-mono text-[10px] uppercase tracking-[0.12em]">
             <button
               type="button"
-              onClick={() => setArs(false)}
+              onClick={() => {
+                setArs(false);
+                try { window.localStorage.setItem("ygs.currency", "USD"); } catch { /* sin storage */ }
+              }}
               className={`rounded px-2 py-1 transition ${ars ? "text-[var(--dim)]" : "bg-mint/[0.12] text-mint"}`}
             >
               USD
             </button>
             <button
               type="button"
-              onClick={() => setArs(true)}
+              onClick={() => {
+                setArs(true);
+                try { window.localStorage.setItem("ygs.currency", "ARS"); } catch { /* sin storage */ }
+              }}
               className={`rounded px-2 py-1 transition ${ars ? "bg-mint/[0.12] text-mint" : "text-[var(--dim)]"}`}
             >
               ARS
