@@ -59,6 +59,7 @@ export async function POST(req: NextRequest) {
     order: publicOrder(order),
     bank: bankInfo(),
     plan: { id: plan.id, name: plan.name, days },
-    price,
+    price: amount / 100,
+    currency,
   });
 }
