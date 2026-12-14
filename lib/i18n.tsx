@@ -21,6 +21,7 @@ const DICT = {
     redeemHint: "¿ya tenés una clave? sirve cualquiera de los tres planes",
     redeem: "Activar clave",
     choosePlan: "Elegir plan",
+    showcase: "el panel real, tal cual lo desbloquea la licencia",
     footer: "licencias por asiento",
   },
   en: {
@@ -39,6 +40,7 @@ const DICT = {
     redeemHint: "already have a key? any of the three plans works",
     redeem: "Activate key",
     choosePlan: "Choose plan",
+    showcase: "the real panel, exactly what the license unlocks",
     footer: "per-seat licenses",
   },
 } as const;

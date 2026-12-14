@@ -113,7 +113,7 @@ export default function Landing({
       <section className="relative z-2 mx-auto mt-12 w-full max-w-[1160px] px-5">
         <MenuShowcase />
         <p className="mt-3 text-center font-mono text-[9.5px] uppercase tracking-[0.16em] text-foam/30">
-          el panel real, tal cual lo desbloquea la licencia
+          {t("showcase")}
         </p>
       </section>
 
@@ -172,8 +172,7 @@ export default function Landing({
           {t("plansTitle")}
         </h2>
         <p className="mx-auto mt-4 max-w-[58ch] text-[13px] leading-relaxed text-[var(--dim)]">
-          Facturación semanal o mensual. La clave se emite al confirmar el pago, llega a tu Gmail y queda
-          guardada en tu cuenta.
+          {t("plansSub")}
         </p>
         <div className="mx-auto mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-end gap-3 px-5">
           <div className="flex items-center gap-1 rounded-lg border border-[var(--line)] p-1 font-mono text-[10px] uppercase tracking-[0.12em]">
@@ -199,7 +198,7 @@ export default function Landing({
             </button>
           </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-foam/30">
-            ¿ya tenés una clave? sirve cualquiera de los tres planes
+            {t("redeemHint")}
           </span>
           <button
             type="button"
