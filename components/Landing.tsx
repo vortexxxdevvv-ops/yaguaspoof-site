@@ -4,28 +4,32 @@ import { ArrowRight, Check, Cpu, Fingerprint, History, KeyRound, LogIn, Mail, Re
 import VitraPricing, { type VitraBilling, type VitraPlan } from "@/components/ui/vitra-glass-pricing";
 import type { PlansResponse } from "@/lib/api";
 import { MenuShowcase } from "./MenuShowcase";
-import { LangSwitch, useLang } from "@/lib/i18n";
+import { LangSwitch, useLang, type DictKey } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 
 const STEPS = [
   {
+    k: "s1",
     icon: Cpu,
     title: "El driver vive en el kernel",
     copy: "Se carga con un nombre de servicio por sesión, reescribe las superficies que el anticheat consulta y se descarga al revertir.",
   },
   {
+    k: "s2",
     icon: Fingerprint,
     title: "Ocho superficies, un espejo",
     copy: "Storage, SMBIOS, RAM, MAC, GPU, EDID, fingerprint del OS y rastros. Lo que firmware y WMI devuelven queda coherente entre sí.",
   },
   {
+    k: "s3",
     icon: Recycle,
     title: "Reversión fotografiada",
     copy: "Cada escritura de registro se guarda antes y se restaura en orden inverso. La tabla SMBIOS se copia entera antes de tocarla.",
   },
   {
     icon: KeyRound,
+    k: "s4",
     title: "Licencia por asiento",
     copy: "La clave vive en tu cuenta y el token de asiento en el equipo. Cerrar sesión no la borra: cambiar de máquina sí la mueve.",
   },
@@ -121,7 +125,7 @@ export default function Landing({
         <div>
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-mint/70">
             <History className="size-3.5" />
-            cómo funciona el cheat
+            {t("how")}
           </div>
           <h2 className="mt-4 max-w-[16ch] text-[clamp(26px,3.4vw,40px)] font-semibold leading-[1.04] tracking-[-0.03em] text-foam">
             No es un parche. Es otra máquina.
@@ -149,15 +153,15 @@ export default function Landing({
 
         <div className="grid gap-3 sm:grid-cols-2">
           {STEPS.map((step, index) => (
-            <div key={step.title} className="glass-soft p-4">
+            <div key={t(`${step.k}Title` as DictKey)} className="glass-soft p-4">
               <div className="flex items-center justify-between">
                 <span className="grid size-8 place-items-center rounded-[9px] border border-mint/20 bg-mint/[0.07] text-mint">
                   <step.icon className="size-4" />
                 </span>
                 <span className="font-mono text-[9px] text-foam/25">0{index + 1}</span>
               </div>
-              <p className="mt-3 text-[12.5px] font-medium text-foam">{step.title}</p>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--faint)]">{step.copy}</p>
+              <p className="mt-3 text-[12.5px] font-medium text-foam">{t(`${step.k}Title` as DictKey)}</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--faint)]">{t(`${step.k}Copy` as DictKey)}</p>
             </div>
           ))}
         </div>

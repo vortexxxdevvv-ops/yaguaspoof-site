@@ -23,6 +23,19 @@ const DICT = {
     choosePlan: "Elegir plan",
     showcase: "el panel real, tal cual lo desbloquea la licencia",
     footer: "licencias por asiento",
+    how: "cómo funciona el cheat",
+    s1Title: "El driver vive en el kernel",
+    s1Copy:
+      "Se carga con un nombre de servicio por sesión, reescribe las superficies que el anticheat consulta y se descarga al revertir.",
+    s2Title: "Ocho superficies, un espejo",
+    s2Copy:
+      "Storage, SMBIOS, RAM, MAC, GPU, EDID, fingerprint del OS y rastros. Lo que firmware y WMI devuelven queda coherente entre sí.",
+    s3Title: "Reversión fotografiada",
+    s3Copy:
+      "Cada escritura de registro se guarda antes y se restaura en orden inverso. La tabla SMBIOS se copia entera antes de tocarla.",
+    s4Title: "Licencia por asiento",
+    s4Copy:
+      "La clave vive en tu cuenta y el token de asiento en el equipo. Cerrar sesión no la borra: cambiar de máquina sí la mueve.",
   },
   en: {
     heroTitleA: "Your machine,",
@@ -42,6 +55,19 @@ const DICT = {
     choosePlan: "Choose plan",
     showcase: "the real panel, exactly what the license unlocks",
     footer: "per-seat licenses",
+    how: "how the cheat works",
+    s1Title: "The driver lives in the kernel",
+    s1Copy:
+      "It loads under a per-session service name, rewrites the surfaces the anti-cheat queries and unloads on revert.",
+    s2Title: "Eight surfaces, one mirror",
+    s2Copy:
+      "Storage, SMBIOS, RAM, MAC, GPU, EDID, OS fingerprint and traces. What firmware and WMI return stays consistent.",
+    s3Title: "Revert, photographed",
+    s3Copy:
+      "Every registry write is saved first and restored in reverse order. The SMBIOS table is copied whole before touching it.",
+    s4Title: "Per-seat license",
+    s4Copy:
+      "The key lives in your account and the seat token on the machine. Signing out does not erase it: moving to another machine does.",
   },
 } as const;
 
