@@ -3,6 +3,7 @@ import { ArrowRight, Lock, Mail, ShieldCheck } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { Account } from "@/lib/api";
 import { Logo } from "./Logo";
+import { useLang } from "@/lib/i18n";
 import { Button } from "./ui/button";
 
 type Props = {
@@ -19,6 +20,7 @@ const bullets = [
 
 export default function AuthScreen({ onAuthenticated, initialMode = "login", onBack }: Props) {
   const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const { t } = useLang();
   const [local, setLocal] = useState("");
   const [domain, setDomain] = useState("gmail.com");
   const [password, setPassword] = useState("");
@@ -120,13 +122,13 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
                     : "text-[var(--faint)] hover:text-[var(--dim)]"
                 }`}
               >
-                {item === "login" ? "Iniciar sesión" : "Crear cuenta"}
+                {item === "login" ? t("login") : t("register")}
               </button>
             ))}
           </div>
 
           <h2 className="mt-8 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-foam">
-            {mode === "login" ? "Volvé a tu asiento." : "Abrí tu cuenta."}
+            {mode === "login" ? t("authLoginTitle") : t("authRegisterTitle")}
           </h2>
           <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--dim)]">
             {mode === "login"
@@ -193,7 +195,7 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
             <div className="min-h-4 font-mono text-[11px] text-[var(--warn)]">{error}</div>
 
             <Button type="submit" disabled={busy} size="lg" className="w-full justify-between px-5">
-              <span>{busy ? "Verificando…" : mode === "login" ? "Entrar" : "Crear cuenta"}</span>
+              <span>{busy ? t("verifying") : mode === "login" ? t("submitLogin") : t("submitRegister")}</span>
               <ArrowRight className="size-4" />
             </Button>
           </form>

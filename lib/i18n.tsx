@@ -36,6 +36,13 @@ const DICT = {
     s4Title: "Licencia por asiento",
     s4Copy:
       "La clave vive en tu cuenta y el token de asiento en el equipo. Cerrar sesión no la borra: cambiar de máquina sí la mueve.",
+    authLoginTitle: "Volvé a tu asiento.",
+    authRegisterTitle: "Abrí tu cuenta.",
+    authLoginSub: "La licencia se guarda en la cuenta, no en el papel.",
+    authRegisterSub: "La clave de activación se envía al Gmail que registres.",
+    submitLogin: "Entrar",
+    submitRegister: "Crear cuenta",
+    verifying: "Verificando…",
   },
   en: {
     heroTitleA: "Your machine,",
@@ -68,6 +75,13 @@ const DICT = {
     s4Title: "Per-seat license",
     s4Copy:
       "The key lives in your account and the seat token on the machine. Signing out does not erase it: moving to another machine does.",
+    authLoginTitle: "Back to your seat.",
+    authRegisterTitle: "Open your account.",
+    authLoginSub: "The license lives in the account, not on paper.",
+    authRegisterSub: "The activation key is sent to the Gmail you register.",
+    submitLogin: "Sign in",
+    submitRegister: "Create account",
+    verifying: "Verifying…",
   },
 } as const;
 
