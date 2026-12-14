@@ -4,6 +4,7 @@ import { ArrowRight, Check, Cpu, Fingerprint, History, KeyRound, LogIn, Mail, Re
 import VitraPricing, { type VitraBilling, type VitraPlan } from "@/components/ui/vitra-glass-pricing";
 import type { PlansResponse } from "@/lib/api";
 import { MenuShowcase } from "./MenuShowcase";
+import { LangSwitch, useLang } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 
@@ -48,6 +49,7 @@ export default function Landing({
   onRedeem: () => void;
 }) {
   const [ars, setArs] = useState(false);
+  const { lang, setLang, t } = useLang();
   const vitraPlans = useMemo<VitraPlan[]>(
     () =>
       (plansData?.plans ?? []).map((plan) => ({
@@ -67,13 +69,14 @@ export default function Landing({
       <header className="mx-auto flex w-full max-w-[1220px] items-center justify-between gap-4 px-5 pt-6">
         <Logo />
         <div className="flex items-center gap-2">
+          <LangSwitch lang={lang} setLang={setLang} />
           <Button variant="ghost" size="sm" onClick={onLogin}>
             <LogIn className="size-3.5" />
-            Iniciar sesión
+            {t("login")}
           </Button>
           <Button size="sm" onClick={onRegister}>
             <UserPlus className="size-3.5" />
-            Crear cuenta
+            {t("register")}
           </Button>
         </div>
       </header>
@@ -84,21 +87,20 @@ export default function Landing({
           spoofer de identidad · argentina
         </div>
         <h1 className="mx-auto mt-6 max-w-[19ch] text-[clamp(34px,5.2vw,62px)] font-semibold leading-[0.99] tracking-[-0.04em] text-foam">
-          Tu máquina,
+          {t("heroTitleA")}
           <br />
-          otra vez nueva.
+          {t("heroTitleB")}
         </h1>
         <p className="mx-auto mt-5 max-w-[62ch] text-[13.5px] leading-relaxed text-[var(--dim)]">
-          YaguaSpoof cambia la identidad de hardware desde el kernel: disco, BIOS, RAM, MAC, GPU, monitor
-          y huella del sistema. El cheat no toca tu juego; cambia la máquina que el anticheat cree ver.
+          {t("heroSub")}
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
           <Button size="lg" onClick={() => document.getElementById("planes")?.scrollIntoView({ behavior: "smooth" })}>
-            Ver planes
+            {t("seePlans")}
             <ArrowRight className="size-4" />
           </Button>
           <Button variant="ghost" size="lg" onClick={onLogin}>
-            Ya tengo cuenta
+            {t("haveAccount")}
           </Button>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-foam/35">
@@ -167,7 +169,7 @@ export default function Landing({
           planes
         </div>
         <h2 className="mx-auto mt-5 max-w-[22ch] text-[clamp(28px,4vw,44px)] font-semibold leading-[1.05] tracking-[-0.03em] text-foam">
-          Elegí cuánto dura tu acceso.
+          {t("plansTitle")}
         </h2>
         <p className="mx-auto mt-4 max-w-[58ch] text-[13px] leading-relaxed text-[var(--dim)]">
           Facturación semanal o mensual. La clave se emite al confirmar el pago, llega a tu Gmail y queda
@@ -205,7 +207,7 @@ export default function Landing({
             className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint/[0.05] px-4 py-2 text-[11.5px] text-mint/85 transition hover:border-mint/45 hover:text-mint"
           >
             <KeyRound className="size-3.5" />
-            Activar clave
+            {t("redeem")}
           </button>
         </div>
       </section>
@@ -215,7 +217,7 @@ export default function Landing({
           <VitraPricing
             plans={vitraPlans}
             currency={ars ? "ARS " : plansData.currency}
-            ctaLabel="Elegir plan"
+            ctaLabel={t("choosePlan")}
             defaultSelected={plansData.plans.find((plan) => plan.popular)?.id}
             tilt={11}
             water={false}
