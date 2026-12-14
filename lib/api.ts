@@ -7,6 +7,7 @@ export type Plan = {
   weekly: number;
   weeklyArs?: number;
   monthlyArs?: number;
+  featuresEn?: string[];
   trialDays?: number;
   trialHours?: number;
   features: string[];

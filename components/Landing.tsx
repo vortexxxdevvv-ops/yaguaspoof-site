@@ -61,7 +61,7 @@ export default function Landing({
         name: plan.name,
         monthly: ars ? (plan.monthlyArs ?? plan.monthly) : plan.monthly,
         weekly: ars ? (plan.weeklyArs ?? plan.weekly) : plan.weekly,
-        features: plan.features,
+        features: lang === "en" && plan.featuresEn ? plan.featuresEn : plan.features,
         popular: plan.popular,
       })),
     [plansData, ars],
@@ -128,7 +128,7 @@ export default function Landing({
             {t("how")}
           </div>
           <h2 className="mt-4 max-w-[16ch] text-[clamp(26px,3.4vw,40px)] font-semibold leading-[1.04] tracking-[-0.03em] text-foam">
-            No es un parche. Es otra máquina.
+            {t("notPatch")}
           </h2>
           <p className="mt-4 max-w-[46ch] text-[13px] leading-relaxed text-[var(--dim)]">
             Todo anticheat hace las mismas preguntas: qué disco, qué BIOS, qué MAC, qué placa, qué sistema.

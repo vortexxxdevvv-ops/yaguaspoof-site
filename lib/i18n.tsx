@@ -23,6 +23,7 @@ const DICT = {
     choosePlan: "Elegir plan",
     showcase: "el panel real, tal cual lo desbloquea la licencia",
     footer: "licencias por asiento",
+    notPatch: "No es un parche. Es otra máquina.",
     how: "cómo funciona el cheat",
     s1Title: "El driver vive en el kernel",
     s1Copy:
@@ -82,6 +83,7 @@ const DICT = {
     choosePlan: "Choose plan",
     showcase: "the real panel, exactly what the license unlocks",
     footer: "per-seat licenses",
+    notPatch: "Not a patch. Another machine.",
     how: "how the cheat works",
     s1Title: "The driver lives in the kernel",
     s1Copy:

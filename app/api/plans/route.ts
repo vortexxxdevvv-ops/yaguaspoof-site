@@ -5,6 +5,24 @@ import { blueRate, roundArs } from "@/lib/dolar";
 export const runtime = "nodejs";
 export const revalidate = 3600;
 
+const EN: Record<string, string[]> = {
+  free: ["5-hour trial", "The 6 base surfaces", "Per-seat activation", "Reverts on reboot"],
+  standard: [
+    "All base surfaces",
+    "Before / after identities",
+    "Trace cleaning",
+    "Key to your Gmail account",
+    "Stacking renewal",
+  ],
+  pro: [
+    "Everything in Standard",
+    "Permanent mode",
+    "Priority on builds and signatures",
+    "Direct support",
+    "Use on your main machine",
+  ],
+};
+
 export async function GET() {
   const blue = await blueRate();
   const plans = PLANS.map((plan) => {
@@ -18,7 +36,15 @@ export async function GET() {
             `ARS ${weeklyArs.toLocaleString("es-AR")} por semana · ${monthlyArs.toLocaleString("es-AR")} por mes`,
           ]
         : base;
-    return { ...plan, weeklyArs, monthlyArs, features };
+    const featuresEn = EN[plan.id]
+      ? weeklyArs > 0
+        ? [
+            ...EN[plan.id],
+            `ARS ${weeklyArs.toLocaleString("en-US")} per week · ${monthlyArs.toLocaleString("en-US")} per month`,
+          ]
+        : EN[plan.id]
+      : [];
+    return { ...plan, weeklyArs, monthlyArs, features, featuresEn };
   });
 
   return NextResponse.json({
