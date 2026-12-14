@@ -45,7 +45,6 @@ export const PLANS: Plan[] = [
       "Limpieza de rastros",
       "Clave al Gmail de tu cuenta",
       "Renovación acumulativa",
-      "ARS 12.000 por semana · 33.000 por mes",
     ],
   },
   {
@@ -61,7 +60,6 @@ export const PLANS: Plan[] = [
       "Prioridad en builds y firmas",
       "Soporte directo",
       "Uso en tu equipo principal",
-      "ARS 20.000 por semana · 58.000 por mes",
     ],
   },
 ];
